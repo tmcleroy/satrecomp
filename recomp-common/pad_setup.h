@@ -54,6 +54,41 @@ constexpr PadStep kPadSteps[] = {
 constexpr int kPadStepCount = static_cast<int>(sizeof(kPadSteps) / sizeof(kPadSteps[0]));
 constexpr int kPadDirections = 4;  // (the first four are the directions)
 
+// One step as it is asked: which of kPadSteps it fills, and what the player is told to press
+struct PadAsk {
+    int step;
+    std::string name;
+};
+
+// The order the steps are asked in. `own`: a port's buttons by the hardware's names, in its order, each saying which
+// gamepad button it becomes ({"x", "A"}: what is pressed for A is the gamepad's West button, the one the port's usual
+// layout gives A), so a stick with unlabelled buttons is set up by the board's names. The directions are always first;
+// after the port's own, every step it did not name follows in the usual order, by its usual name. A key that is not
+// one of kPadSteps', a direction or a repeat is left out.
+inline std::vector<PadAsk> PadAskOrder(const std::vector<PadStep> &own = {}) {
+    std::vector<PadAsk> order;
+    bool taken[kPadStepCount] = {};
+    for (int i = 0; i < kPadDirections; i++) {
+        order.push_back({i, kPadSteps[i].name});
+        taken[i] = true;
+    }
+    for (const PadStep &step : own) {
+        for (int i = 0; i < kPadStepCount; i++) {
+            if (!taken[i] && step.key && step.name && std::string(step.key) == kPadSteps[i].key) {
+                order.push_back({i, step.name});
+                taken[i] = true;
+                break;
+            }
+        }
+    }
+    for (int i = 0; i < kPadStepCount; i++) {
+        if (!taken[i]) {
+            order.push_back({i, kPadSteps[i].name});
+        }
+    }
+    return order;
+}
+
 // An axis counts as pressed this far (of 32767) from where it rested, and as let go within half of it
 constexpr int kPadAxisPressed = 16000;
 constexpr int kPadAxisReleased = 8000;
@@ -225,6 +260,9 @@ inline bool SavePadMapping(const std::filesystem::path &folder, const std::strin
 // sees the middle, without an event, so such an axis is asked about again; and a direction is never a trigger.
 class PadCapture {
   public:
+    // The order and names the steps are asked in (PadAskOrder; kept for every later Begin)
+    void Ask(const std::vector<PadStep> &own) { order_ = PadAskOrder(own); }
+
     // `rest`: every axis's value now
     void Begin(SDL_JoystickID id, std::vector<int> rest) {
         id_ = id;
@@ -246,8 +284,13 @@ class PadCapture {
     }
 
     SDL_JoystickID id() const { return id_; }
-    int step() const { return step_; }
+    int step() const { return step_; }  // (how many are behind: the place in the order, not kPadSteps')
     bool done() const { return step_ >= kPadStepCount; }
+    // What the player is asked to press now ("" when done)
+    const std::string &asking() const {
+        static const std::string none;
+        return done() ? none : order_[static_cast<size_t>(step_)].name;
+    }
     // (the axes as they are known to rest by now)
     PadOther other() {
         PadOther now = other_;
@@ -344,7 +387,7 @@ class PadCapture {
                 return true;
             }
         }
-        inputs_[step_++] = now;
+        inputs_[order_[static_cast<size_t>(step_++)].step] = now;
         held_ = now;
         return true;
     }
@@ -370,6 +413,7 @@ class PadCapture {
     std::vector<int> rest_;
     PadOther other_;
     int step_ = 0;
+    std::vector<PadAsk> order_ = PadAskOrder();  // (always kPadStepCount long, the directions first)
     RawPadInput held_;  // the input pressed last, until it is let go
     RawPadInput inputs_[kPadStepCount];
 };

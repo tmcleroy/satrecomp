@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "bindings.h"
+#include "pad_setup.h"
 #include "settings.h"
 
 namespace launcher {
@@ -234,6 +235,11 @@ struct Description {
     const char *board_category = nullptr;
     // ... and these features, by name, on the Controllers page ("keyboard_only")
     std::vector<const char *> controller_features;
+    // The Controllers page's "Set up buttons" asks for these buttons, by these names, right after the directions: the
+    // hardware's own (a Neo Geo's A B C D), each with the gamepad button the port's usual layout gives it ({"x", "A"}
+    // when A is on West), so a stick's unlabelled buttons are set up as the board names them. The steps not named here
+    // follow by their usual names (South button...). Keys: pad_setup.h's kPadSteps'. Empty: the usual order and names.
+    std::vector<recomp::PadStep> pad_setup_buttons;
 
     // Where the original ran, as the Features page says it: "in the arcade", "on the console"
     const char *original = "";

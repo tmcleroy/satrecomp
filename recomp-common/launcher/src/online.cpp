@@ -245,6 +245,8 @@ std::vector<RoomPlayer> Players(const std::string& json, const char* key) {
     for (const auto& [at, end] : Objects(json, key)) {
         RoomPlayer player{Text(json, at, end, "id"), Text(json, at, end, "name"), Strings(json, at, end, "games"),
                           Text(json, at, end, "country"), Text(json, at, end, "version")};
+        const size_t ping = json.find("\"ping\":", at);
+        player.ping = ping != std::string::npos && ping < end ? std::atoi(json.c_str() + ping + 7) : -1;
         if (!player.id.empty()) {
             players.push_back(player);
         }
@@ -287,6 +289,19 @@ bool fetch_lobby(const std::string& url, std::vector<OpenMatch>& matches) {
     return true;
 }
 
+std::vector<Invitation> Invitations(const std::string& json) {
+    std::vector<Invitation> invitations;
+    for (const auto& [at, end] : Objects(json, "invitations")) {
+        Invitation invitation{Text(json, at, end, "code"),  Text(json, at, end, "from"),  Text(json, at, end, "name"),
+                              Text(json, at, end, "game"),  Text(json, at, end, "title"), Text(json, at, end, "version"),
+                              Text(json, at, end, "set")};
+        if (!invitation.code.empty()) {
+            invitations.push_back(invitation);
+        }
+    }
+    return invitations;
+}
+
 Room room_check_in(const std::string& url, const RoomCheckIn& me) {
     Room room;
     const std::string body = "{\"secret\":" + Quoted(me.secret) + ",\"name\":" + Quoted(me.name) + (me.country.empty() ? "" : ",\"country\":" + Quoted(me.country)) + ",\"games\":" + QuotedList(me.games) +
@@ -297,7 +312,7 @@ Room room_check_in(const std::string& url, const RoomCheckIn& me) {
     if (Post(url, body, &json) != 0 || json.find("\"players\"") == std::string::npos) {
         return room;
     }
-    // {"id":"...","players":[{"id","name","games":[...],"country","version"}],"invitations":[{"code","from","name","game","title","version"}],"others":[as players]}:
+    // {"id":"...","players":[{"id","name","games":[...],"country","version","ping"}],"invitations":[{"code","from","name","game","title","version","set"}],"others":[as players]}:
     // the service's answer (cps2recomp's online/)
     room.ok = true;
     // (the lobby's list too, asked for: from a service that says it)
@@ -307,13 +322,7 @@ Room room_check_in(const std::string& url, const RoomCheckIn& me) {
     room.id = Text(json, 0, players, "id");
     room.players = Players(json, "players");
     room.others = Players(json, "others");
-    for (const auto& [at, end] : Objects(json, "invitations")) {
-        Invitation invitation{Text(json, at, end, "code"),  Text(json, at, end, "from"),  Text(json, at, end, "name"),
-                              Text(json, at, end, "game"),  Text(json, at, end, "title"), Text(json, at, end, "version")};
-        if (!invitation.code.empty()) {
-            room.invitations.push_back(invitation);
-        }
-    }
+    room.invitations = Invitations(json);
     return room;
 }
 
