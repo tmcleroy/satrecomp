@@ -281,27 +281,62 @@ void text(const char* value, Font font, float value_size, ImU32 text_color, floa
     pop_font();
 }
 
-void pieces(const std::vector<Piece>& list, const char* between, float value_size, ImU32 color, ImU32 strong_color, float wrap) {
+int pieces(const std::vector<Piece>& list, const char* between, float value_size, ImU32 color, ImU32 strong_color, float wrap) {
+    const Palette& p = palette();
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     ImDrawList* draw = ImGui::GetWindowDrawList();
     const float line = std::round(value_size * scale() * 1.3f);
     float x = 0.0f, y = 0.0f, widest = 0.0f;
+    int clicked = -1;
+    ImGui::PushID("##pieces");
     for (size_t n = 0; n < list.size(); n++) {
         const Piece& piece = list[n];
-        const std::string shown = piece.text + (n + 1 < list.size() ? between : "");
+        const bool has_sep = n + 1 < list.size() && between && *between;
         const Font font = piece.strong ? Font::Semibold : Font::Regular;
         push_font(font, value_size);
-        const float width = ImGui::CalcTextSize(shown.c_str()).x;
+        const ImVec2 text_sz = ImGui::CalcTextSize(piece.text.c_str());
+        const float sep_w = has_sep ? ImGui::CalcTextSize(between).x : 0.0f;
+        const float width = text_sz.x + sep_w;
         if (x > 0.0f && wrap > 0.0f && x + width > wrap) {
             x = 0.0f;
             y += line;
         }
-        draw->AddText(origin + ImVec2(x, y), piece.strong ? strong_color : color, shown.c_str());
+        const ImVec2 pos = origin + ImVec2(x, y);
+        const ImU32 base_color = piece.strong ? strong_color : color;
+        ImU32 draw_color = base_color;
+        if (piece.clickable) {
+            ImGui::SetCursorScreenPos(pos);
+            ImGui::PushID(static_cast<int>(n));
+            if (ImGui::InvisibleButton("##piece", ImVec2(std::max(1.0f, text_sz.x), line), ImGuiButtonFlags_EnableNav)) {
+                clicked = static_cast<int>(n);
+            }
+            ImGui::PopID();
+            const bool hovered = ImGui::IsItemHovered();
+            const bool focused = ImGui::IsItemFocused() && focus_shown();
+            if (focused) {
+                draw->AddRect(pos - ImVec2(px(2), px(1)), pos + ImVec2(text_sz.x, line) + ImVec2(px(2), px(1)), p.accent, px(4), px(2));
+            }
+            if (hovered) {
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+                draw_color = p.text;
+            }
+            if (hovered || focused) {
+                const float uy = std::round(pos.y + text_sz.y - px(1));
+                draw->AddLine(ImVec2(pos.x, uy), ImVec2(pos.x + text_sz.x, uy), draw_color, std::max(1.0f, px(1)));
+            }
+        }
+        draw->AddText(pos, draw_color, piece.text.c_str());
+        if (has_sep) {
+            draw->AddText(pos + ImVec2(text_sz.x, 0.0f), base_color, between);
+        }
         pop_font();
         x += width;
         widest = std::max(widest, x);
     }
+    ImGui::PopID();
+    ImGui::SetCursorScreenPos(origin);
     ImGui::Dummy(ImVec2(wrap > 0.0f ? std::min(widest, wrap) : widest, list.empty() ? 0.0f : y + line));
+    return clicked;
 }
 
 namespace {
