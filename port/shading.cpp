@@ -434,7 +434,6 @@ void Shading::SetParameter(const std::string &name, float value) {
     std::string error;
     const Library *library = TheLibrary(error);
     if (library && library->chain_set_param && m_chain) {
-        Using use(*this);
         const std::string failed = Message(*library, library->chain_set_param(Chain(m_chain), name.c_str(), value));
         if (!failed.empty()) {
             fprintf(stderr, "shader: %s = %g: %s\n", name.c_str(), static_cast<double>(value), failed.c_str());
