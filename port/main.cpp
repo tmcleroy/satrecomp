@@ -229,6 +229,18 @@ std::string Port::ShaderPreset() const {
     return "";
 }
 
+std::string Port::ShaderKey() const {
+    const std::string preset = ShaderPreset();
+    if (preset.empty()) {
+        return "";
+    }
+    const std::filesystem::path file = std::filesystem::path(preset);
+    if (!opt.shader.empty()) {
+        return "file:" + file.filename().string();
+    }
+    return satrecomp::FeatureValue("display_shader") == kYourOwnShader ? "own:" + file.filename().string() : file.stem().string();
+}
+
 static bool ReadFile(const std::string &path, std::vector<uint8_t> &out) {
     std::ifstream in(path, std::ios::binary);
     if (!in) {

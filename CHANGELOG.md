@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Shader settings while playing**: Display > Shader settings lists the shader's own settings (scanline strength, mask,
+  curve, brightness and the rest, as its maker named them) and changes the picture as you step them. Each shader keeps
+  its own, and Default puts a row back to the shader's value
 - **Save states from a gamepad button, and what each slot holds**: the launcher's Controllers page has rows for Save state,
   Load state, the slot before and the slot after (empty until you give them keys or buttons; F5, F9, F6 and F7 still work).
   Changing slot says what it holds ("Slot 3: Dec 15 20:41"); after a save the menu shows when and a small picture of the
