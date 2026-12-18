@@ -30,6 +30,10 @@ namespace {
         PFN_libra_gl_filter_chain_frame chain_frame;
         PFN_libra_gl_filter_chain_free chain_free;
         PFN_libra_gl_filter_chain_set_param chain_set_param; // (nullptr where the library has none)
+        // (the preset's parameters, for the Shader settings page: none in a librashader without them)
+        PFN_libra_preset_get_runtime_params params_get;
+        PFN_libra_preset_free_runtime_params params_free;
+        PFN_libra_gl_filter_chain_get_param chain_get_param;
         PFN_libra_error_write error_write;
         PFN_libra_error_free_string error_free_string;
         PFN_libra_error_free error_free;
@@ -89,6 +93,13 @@ namespace {
             take(library.error_free_string, "libra_error_free_string");
             take(library.error_free, "libra_error_free");
             library.chain_set_param = reinterpret_cast<PFN_libra_gl_filter_chain_set_param>(SDL_LoadFunction(object, "libra_gl_filter_chain_set_param"));
+            // (the parameters' four, all or none: a librashader without them has a game without the page, never no shaders)
+            library.params_get = reinterpret_cast<PFN_libra_preset_get_runtime_params>(SDL_LoadFunction(object, "libra_preset_get_runtime_params"));
+            library.params_free = reinterpret_cast<PFN_libra_preset_free_runtime_params>(SDL_LoadFunction(object, "libra_preset_free_runtime_params"));
+            library.chain_get_param = reinterpret_cast<PFN_libra_gl_filter_chain_get_param>(SDL_LoadFunction(object, "libra_gl_filter_chain_get_param"));
+            if (!library.params_free || !library.chain_get_param || !library.chain_set_param) {
+                library.params_get = nullptr;
+            }
             if (!all || library.abi_version() != LIBRASHADER_CURRENT_ABI) {
                 why = std::string(name) + " is not the version the game was made for (or has no OpenGL)";
                 SDL_UnloadObject(object);
@@ -324,6 +335,7 @@ bool Shading::Open(SDL_Window *window, std::string &error) {
 }
 
 void Shading::Close() {
+    m_parameters.clear();
     if (m_context) {
         SDL_GL_MakeCurrent(m_window, m_context);
         std::string error;
@@ -371,6 +383,21 @@ bool Shading::Load(const std::string &preset, std::string &error) {
     if ((error = Message(*library, library->preset_create(preset.c_str(), &made))) != "") {
         return false;
     }
+    // (its parameters, before the chain uses the preset up: each once, the first pass's)
+    std::vector<recomp::shaders::Parameter> parameters;
+    if (library->params_get) {
+        libra_preset_param_list_t list = {};
+        if (Message(*library, library->params_get(&made, &list)).empty()) {
+            for (uint64_t i = 0; i < list.length; i++) {
+                const libra_preset_param_t &p = list.parameters[i];
+                if (!p.name || std::any_of(parameters.begin(), parameters.end(), [&](const recomp::shaders::Parameter &had) { return had.name == p.name; })) {
+                    continue;
+                }
+                parameters.push_back({p.name, p.description ? p.description : "", p.initial, p.minimum, p.maximum, p.step});
+            }
+            library->params_free(list);
+        }
+    }
     filter_chain_gl_opt_t options = {};
     options.version = LIBRASHADER_CURRENT_VERSION;
 #ifdef __ANDROID__
@@ -392,7 +419,26 @@ bool Shading::Load(const std::string &preset, std::string &error) {
     m_preset = preset;
     m_frame = 0;
     m_toldShape = 0;
+    // (each one's own value as the preset sets it, where the preset sets one: the chain's)
+    for (recomp::shaders::Parameter &p : parameters) {
+        float value = p.initial;
+        if (Message(*library, library->chain_get_param(Chain(m_chain), p.name.c_str(), &value)).empty()) {
+            p.initial = value;
+        }
+    }
+    m_parameters = std::move(parameters);
     return true;
+}
+
+void Shading::SetParameter(const std::string &name, float value) {
+    std::string error;
+    const Library *library = TheLibrary(error);
+    if (library && library->chain_set_param && m_chain) {
+        const std::string failed = Message(*library, library->chain_set_param(Chain(m_chain), name.c_str(), value));
+        if (!failed.empty()) {
+            fprintf(stderr, "shader: %s = %g: %s\n", name.c_str(), static_cast<double>(value), failed.c_str());
+        }
+    }
 }
 
 void Shading::Size(int &width, int &height) const {

@@ -335,6 +335,46 @@ int RunWindowed(Port &port) {
     bool shaded = false;
     int shownShader = satrecomp::FeatureValue("display_shader");
     std::string preset = port.ShaderPreset();
+    // The preset's own settings (the menu's Shader settings page, recomp-common/shader_params.h): kept for each preset in
+    // settings.ini by Port::ShaderKey, and set in the shader each time a preset is loaded. shaderValues: each parameter's
+    // value now, in Parameters()' order
+    std::vector<float> shaderValues;
+    auto applyShaderSettings = [&]() {
+        shaderValues.clear();
+        port.menu.Refresh(); // (the open menu's rows for this preset)
+        if (!shaded) {
+            return;
+        }
+        recomp::Ini ini(port.opt.settingsPath);
+        if (!port.opt.settingsPath.empty()) {
+            ini.load();
+        }
+        const std::vector<recomp::shaders::Parameter> &parameters = shading.Parameters();
+        shaderValues = recomp::shaders::Values(ini, port.ShaderKey(), parameters);
+        for (size_t i = 0; i < parameters.size(); i++) {
+            if (shaderValues[i] != parameters[i].initial) {
+                shading.SetParameter(parameters[i].name, shaderValues[i]);
+            }
+        }
+        port.menu.Refresh();
+    };
+    port.menu.shaderParameters = [&] { return shaded ? shading.Parameters() : std::vector<recomp::shaders::Parameter>(); };
+    port.menu.shaderValues = [&] { return shaderValues; };
+    port.menu.setShaderValue = [&](size_t k, float value) {
+        if (!shaded || k >= shaderValues.size() || k >= shading.Parameters().size()) {
+            return;
+        }
+        const recomp::shaders::Parameter &parameter = shading.Parameters()[k];
+        shaderValues[k] = value;
+        shadeThread.Wait();
+        shading.SetParameter(parameter.name, value);
+        if (!port.opt.settingsPath.empty()) {
+            recomp::Ini ini(port.opt.settingsPath);
+            ini.load();
+            recomp::shaders::Keep(ini, port.ShaderKey(), parameter, value);
+            ini.save();
+        }
+    };
     // Makes the window (`width` x `height`, with `flags`) for the way the picture is shown: shaded when there is a
     // preset and librashader can draw it, otherwise as always; false if it cannot be drawn to at all
     std::function<bool(int, int, SDL_WindowFlags)> openWindow = [&](int width, int height, SDL_WindowFlags flags) -> bool {
@@ -386,6 +426,7 @@ int RunWindowed(Port &port) {
         if (shade) {
             if (shading.Open(window, error) && shading.Load(preset, error)) {
                 shaded = true;
+                applyShaderSettings();
             } else {
                 // (no shader after all: a window of the usual kind instead)
                 fprintf(stderr, "shader: %s\n", error.c_str());
@@ -425,6 +466,7 @@ int RunWindowed(Port &port) {
         if (shaded) {
             shadeThread.Wait();
             shading.Close();
+            shaderValues.clear();
         } else if (port.gpu) {
             SDL_WaitForGPUIdle(port.gpuDevice);
             SDL_ReleaseWindowFromGPUDevice(port.gpuDevice, window);
@@ -882,6 +924,7 @@ int RunWindowed(Port &port) {
                     shadeThread.Wait();
                     if (shading.Load(wanted, error)) {
                         preset = wanted;
+                        applyShaderSettings();
                     } else {
                         fprintf(stderr, "shader: %s\n", error.c_str());
                     }

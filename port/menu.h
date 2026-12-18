@@ -13,6 +13,7 @@
 #include "../recomp-common/menu.h"
 #include "../recomp-common/hotkey.h"
 #include "../recomp-common/menu_layout.h"
+#include "../recomp-common/shader_params.h"
 
 #include <cstdint>
 #include <functional>
@@ -96,6 +97,18 @@ public:
     void ForgetSlots() {
         m_menu.ForgetSlots();
     }
+    // The Display page's Shader settings (recomp-common/shader_params.h): the preset drawing now's parameters, each one's
+    // value now, and a value set (the frontend sets it in the shader and keeps it). Not set, or no parameters: no rows.
+    // The rows are made as the menu is opened; Refresh makes them again for another preset while it is open
+    std::function<std::vector<recomp::shaders::Parameter>()> shaderParameters;
+    std::function<std::vector<float>()> shaderValues;
+    std::function<void(size_t parameter, float value)> setShaderValue;
+    // (not a match's menu, which has no such rows: Configure would put the game's whole menu in its place)
+    void Refresh() {
+        if (m_menu.IsOpen() && !m_match) {
+            Configure(m_withStates);
+        }
+    }
     // Where the hotkeys are kept (the settings.ini; none: not kept)
     std::string settingsPath;
     // A line to tell the player (why not, say), until the next press
@@ -132,6 +145,8 @@ private:
     bool m_hotkeysLoaded = false;
     std::vector<size_t> m_of;       // (each menu feature row's place in the game's features)
     std::vector<std::string> m_ids; // (each menu feature's id, for the hotkeys)
+    std::vector<recomp::shaders::Row> m_shaderRows; // (the Shader settings rows, after the features')
+    std::vector<float> m_shaderNow;
     std::vector<Action> m_commands; // (what each of the config's commands does, by place)
 };
 

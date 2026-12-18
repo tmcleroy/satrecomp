@@ -194,6 +194,10 @@ struct Port {
     std::string StatePath(int slot) const;
     // The Display page's Shader: the preset to draw through (a .slangp file), or "" for none (port/shading.h)
     std::string ShaderPreset() const;
+    // The key the shader's own settings are kept by (recomp-common/shader_params.h): the Shader's choice by its preset's
+    // name ("crt-lottes"), Your own's by its file ("own:crt-pack.slangp"), --shader's the same ("file:crt-pack.slangp");
+    // "" for none
+    std::string ShaderKey() const;
     uint64_t StateHash();
 
     // Online play (online.h): the match --host or --join asked for (nullptr: none), and what it needs of the game: the

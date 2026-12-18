@@ -178,9 +178,36 @@ void Menu::Configure(bool withStates) {
         m_ids.push_back(feature.name);
         config.features.push_back({feature.category, feature.title, feature.description, {feature.choices.begin(), feature.choices.end()}});
     }
+    // (the Shader settings page's rows after them, from m_of.size() on: the preset drawing now's own settings)
+    const size_t shaderAt = m_of.size();
+    m_shaderRows.clear();
+    m_shaderNow.clear();
+    if (shaderParameters && shaderValues) {
+        m_shaderNow = shaderValues();
+        m_shaderRows = recomp::shaders::RowsOf(shaderParameters());
+        m_shaderRows.resize(std::min(m_shaderRows.size(), m_shaderNow.size()));
+        for (const recomp::shaders::Row &row : m_shaderRows) {
+            config.features.push_back({recomp::shaders::kParametersPage, row.title, row.description, row.steps.labels});
+        }
+        config.pages.push_back({recomp::shaders::kParametersPage, layout::kDisplay, recomp::shaders::kParametersPageDescription, false});
+    }
     // (what the player chose: a training aid shows as chosen outside a training session too, where it does nothing)
-    config.value = [this](size_t row) { return row < m_of.size() ? satrecomp::FeatureSetting(satrecomp::TheGame().features[m_of[row]].name) : 0; };
-    config.setValue = [this](size_t row, int value) {
+    config.value = [this, shaderAt](size_t row) {
+        if (row >= shaderAt) {
+            return row - shaderAt < m_shaderRows.size() ? m_shaderRows[row - shaderAt].steps.IndexOf(m_shaderNow[row - shaderAt]) : 0;
+        }
+        return row < m_of.size() ? satrecomp::FeatureSetting(satrecomp::TheGame().features[m_of[row]].name) : 0;
+    };
+    config.setValue = [this, shaderAt](size_t row, int value) {
+        if (row >= shaderAt) {
+            // (a Shader settings row: in the shader at once, and kept for this preset)
+            const size_t k = row - shaderAt;
+            if (k < m_shaderRows.size() && setShaderValue) {
+                m_shaderNow[k] = m_shaderRows[k].steps.ValueAt(value);
+                setShaderValue(k, m_shaderNow[k]);
+            }
+            return;
+        }
         if (row < m_of.size() && !Fixed(satrecomp::TheGame().features[m_of[row]])) {
             satrecomp::SetFeatureValue(satrecomp::TheGame().features[m_of[row]].name, value);
         }
@@ -202,7 +229,11 @@ void Menu::Configure(bool withStates) {
         recomp::Ini preset("");
         recomp::SetPreset(preset, list, "enhanced");
         std::vector<int> defaults = recomp::FeatureValues(preset, list);
-        config.defaultValue = [this, defaults = std::move(defaults)](size_t row) {
+        config.defaultValue = [this, shaderAt, defaults = std::move(defaults)](size_t row) {
+            if (row >= shaderAt) {
+                // (a Shader settings row: the preset's own value)
+                return row - shaderAt < m_shaderRows.size() ? m_shaderRows[row - shaderAt].steps.initial : 0;
+            }
             return row < m_of.size() && m_of[row] < defaults.size() ? defaults[m_of[row]] : 0;
         };
     }
