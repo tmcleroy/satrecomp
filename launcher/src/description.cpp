@@ -8,6 +8,7 @@
 
 #include "../../port/bindings.h"
 #include "../../port/disc_image.h"
+#include "../../port/netplay.h"
 #ifdef SATRECOMP_ICON
 #include "icon_png.h" // (the game's icon: its repository's assets/icon)
 #endif
@@ -266,6 +267,27 @@ const launcher::Description& launcher::describe() {
                       {"Gamepad", "Back (Select), alone or with Start, or a stick's click opens and closes the menu. (A button given to the game above does only that.)"}};
 #else
         d.controls = {{"Keys", "Esc or F1: menu (save states, cheats, training aids, quit)   F11: full screen. On a gamepad: Back (Select), alone or with Start, or a stick's click opens and closes the menu. (A button given to the game above does only that.)"}};
+#endif
+#ifdef SATRECOMP_ONLINE_SERVICE
+        // Online play (port/netplay.h): hosting and joining, by a code or an address, the lobby and the waiting room, on a
+        // page of their own after Game (the game's own service: game.cfg's online_service)
+        d.online = {"--host", "--join", port::Netplay::kDefaultPort, true,
+                    "Two players, each on their own machine with the game, anywhere: one hosts and gives the other the code their game "
+                    "shows; the other joins with it. Both games start from the beginning with the host's saves and settings (the "
+                    "rounds, the modes' options, the unlocks); training aids are off. Rollback keeps it smooth."};
+        static const std::string lobby = std::string(port::Netplay::kService) + "/v1/lobby/" LAUNCHER_GAME_EXE "?protocol=" +
+                                         std::to_string(port::Netplay::kLobbyProtocol);
+        static const std::string room = std::string(port::Netplay::kService) + "/v1/room";
+        d.online.lobby = lobby.c_str();
+        d.online.list_argument = "--net-list";
+        d.online.delay_argument = "--net-delay"; // (the host's choice, 0-8: it reaches the other player in the welcome)
+        d.online.name_argument = "--net-name";
+        d.online.invite_argument = "--net-invite";
+        d.online.invite_name_argument = "--net-invite-name";
+        d.online.room = room.c_str();
+        d.online.room_protocol = port::Netplay::kLobbyProtocol;
+        d.online.game = LAUNCHER_GAME_EXE;
+        d.online_page = true;
 #endif
         return d;
     }();

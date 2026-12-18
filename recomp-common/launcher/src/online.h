@@ -50,6 +50,9 @@ struct RoomPlayer {
     std::string country;            // (the two letters of the country they chose to show, or "": flags.h)
     std::string version;            // (theirs; "" from a service that doesn't say it: then it is this player's)
     int ping = -1;                  // (ms, the service's guess from how far apart the two players are; -1: it couldn't say)
+    bool asks = false;              // (their launcher takes challenges: Invite asks first, and starts no game until they accept)
+    bool away = false;              // (no input in their launcher for a while: not to be challenged)
+    bool busy = false;              // (just accepted a challenge, theirs or another's: their match is starting)
 };
 struct Invitation {
     std::string code; // (the match's: joining it is accepting)
@@ -59,6 +62,9 @@ struct Invitation {
     // (the match's set, as the host's game says it: "Casual", or "FT3", "FT5"... a first-to set; "" from a game or a
     // service that doesn't say it)
     std::string set;
+    // (a challenge: no match yet. Accepting is room_accept; the asker's game then starts and invites this player,
+    // which the launcher joins. `code` is "ask:" and the asker's id, for room_decline)
+    bool ask = false;
 };
 // The invitations in a check-in's answer
 std::vector<Invitation> Invitations(const std::string& json);
@@ -71,6 +77,15 @@ struct RoomCheckIn {
     bool invitable = true;
     std::vector<std::string> blocked; // (ids)
     bool lobby = false;               // (every game's open matches in the answer too: Room::matches)
+    bool away = false;                // (no input for a while: the others see the player away, and can't challenge them)
+    // The player's challenge, waiting for an answer (`ask_to` empty: none): the player asked, and the game
+    std::string ask_to, ask_game, ask_title;
+};
+// What became of the player's challenge (Room::ask), as the service says it: "waiting", "accepted" (start the game and
+// host), "crossed" (they had challenged this player to the same game: join theirs), "declined", "unanswered", "busy",
+// "away"; "" from a service without challenges
+struct AskState {
+    std::string to, game, state;
 };
 struct Room {
     bool ok = false; // (an answer came)
@@ -80,12 +95,15 @@ struct Room {
     std::vector<Invitation> invitations;
     bool listed = false; // (the lobby's list came with it: asked for (RoomCheckIn::lobby), and from a service that says it)
     std::vector<OpenMatch> matches;
+    AskState ask;
 };
 // A check-in at `url` (blocks: for another thread)
 Room room_check_in(const std::string& url, const RoomCheckIn& me);
 // Leaving the room (`url` + "/leave"), or declining an invitation (`url` + "/decline"), sent and not waited for
 void room_leave(const std::string& url, const std::string& secret);
 void room_decline(const std::string& url, const std::string& secret, const std::string& code);
+// Accepting a challenge from the player `from` (blocks: for another thread): whether it still stood
+bool room_accept(const std::string& url, const std::string& secret, const std::string& from);
 // A new secret for the waiting room (32 hex digits), kept in launcher.ini
 std::string new_room_secret();
 

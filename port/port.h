@@ -90,6 +90,8 @@ struct Movie {
     bool Save(const std::string &path) const;
 };
 
+struct Online; // (online.h)
+
 struct Port {
     Options opt;
     std::unique_ptr<satrecomp::Machine> saturn;
@@ -197,6 +199,17 @@ struct Port {
     // "" for none
     std::string ShaderKey() const;
     uint64_t StateHash();
+
+    // Online play (online.h): the match --host or --join asked for (nullptr: none), and what it needs of the game: the
+    // game kept and put back for rollback, a frame with both players' controls, a hash of the game the two sides
+    // compare, and the save memory the host sends and the joining side plays the match with
+    Online *online = nullptr;
+    void KeepGame(std::vector<uint8_t> &data);
+    void PutGameBack(const std::vector<uint8_t> &data);
+    void NetStep(const uint16_t players[2], bool drawing, bool picture);
+    uint32_t GameHash();
+    std::vector<uint8_t> SaveMemory();
+    bool TakeSaveMemory(const std::vector<uint8_t> &memory);
 };
 
 // Debugging aid (--video-stats): see video_stats.cpp

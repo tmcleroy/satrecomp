@@ -14,6 +14,7 @@ namespace port {
 namespace {
     std::string g_note;
     uint64_t g_noteSerial = 0;
+    std::vector<satrecomp::HudLine> g_portLines;
 
     struct Rgba {
         uint8_t r, g, b, a;
@@ -82,11 +83,30 @@ void SetHudNote(const std::string &text) {
         g_noteSerial++;
     }
 }
+void SetHudPortLines(const std::vector<satrecomp::HudLine> &lines) {
+    if (lines != g_portLines) {
+        g_portLines = lines;
+        g_noteSerial++;
+    }
+}
+namespace {
+    std::function<void(uint32_t *, int, int)> g_panel;
+} // namespace
+
+void SetHudPanel(std::function<void(uint32_t *pixels, int width, int height)> panel) {
+    g_panel = std::move(panel);
+    g_noteSerial++;
+}
+
+void HudPanelChanged() {
+    g_noteSerial++;
+}
+
 uint64_t HudShownSerial() {
     return satrecomp::HudSerial() + g_noteSerial;
 }
 bool HudShows() {
-    return !g_note.empty() || !satrecomp::Hud().empty() || !satrecomp::HudCircles().empty() || satrecomp::TheHudDiagram().width > 0;
+    return g_panel || !g_note.empty() || !g_portLines.empty() || !satrecomp::Hud().empty() || !satrecomp::HudCircles().empty() || satrecomp::TheHudDiagram().width > 0;
 }
 
 void DrawHud(uint32_t *pixels, int width, int height) {
@@ -121,6 +141,7 @@ void DrawHud(uint32_t *pixels, int width, int height) {
     if (!g_note.empty()) {
         lines.push_back({0.5f, 0.02f, 0, g_note});
     }
+    lines.insert(lines.end(), g_portLines.begin(), g_portLines.end());
     const float pad = 3 * d;
     for (const satrecomp::HudLine &line : lines) {
         if (line.text.empty()) {
@@ -132,6 +153,9 @@ void DrawHud(uint32_t *pixels, int width, int height) {
         const float y = std::clamp(line.y * static_cast<float>(height), 0.0f, std::max(static_cast<float>(height) - h, 0.0f));
         layer.Rect(x, y, w, h, kPanel);
         layer.Text(x + pad, y + pad, d, kWhite, line.text);
+    }
+    if (g_panel) {
+        g_panel(pixels, width, height); // (over the rest)
     }
 }
 

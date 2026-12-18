@@ -44,6 +44,12 @@ namespace hle {
     void OpenBackup(const std::string &path) {
         g_backup.Open(path);
     }
+    const std::vector<uint8_t> &BackupImage() {
+        return g_backup.Image();
+    }
+    void SetBackupImage(const std::vector<uint8_t> &image, bool write) {
+        g_backup.SetImage(image, write);
+    }
 } // namespace hle
 #else
 namespace bupns = ymir::bup;

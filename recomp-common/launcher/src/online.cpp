@@ -239,6 +239,12 @@ int Post(const std::string& url, const std::string& body, std::string* answer) {
     return run_program(curl_program(), {"-sS", "--max-time", "8", "-X", "POST", "-H", "content-type: application/json", "--data-binary", body, url}, answer);
 }
 
+// "key":true in json[from, end)
+bool Flag(const std::string& json, size_t from, size_t end, const char* key) {
+    const size_t at = json.find(std::string("\"") + key + "\":true", from);
+    return at != std::string::npos && at < end;
+}
+
 // The players of a waiting room check-in's answer: "players", or "others" (on another version)
 std::vector<RoomPlayer> Players(const std::string& json, const char* key) {
     std::vector<RoomPlayer> players;
@@ -247,6 +253,9 @@ std::vector<RoomPlayer> Players(const std::string& json, const char* key) {
                           Text(json, at, end, "country"), Text(json, at, end, "version")};
         const size_t ping = json.find("\"ping\":", at);
         player.ping = ping != std::string::npos && ping < end ? std::atoi(json.c_str() + ping + 7) : -1;
+        player.asks = Flag(json, at, end, "asks");
+        player.away = Flag(json, at, end, "away");
+        player.busy = Flag(json, at, end, "busy");
         if (!player.id.empty()) {
             players.push_back(player);
         }
@@ -295,6 +304,7 @@ std::vector<Invitation> Invitations(const std::string& json) {
         Invitation invitation{Text(json, at, end, "code"),  Text(json, at, end, "from"),  Text(json, at, end, "name"),
                               Text(json, at, end, "game"),  Text(json, at, end, "title"), Text(json, at, end, "version"),
                               Text(json, at, end, "set")};
+        invitation.ask = Flag(json, at, end, "ask");
         if (!invitation.code.empty()) {
             invitations.push_back(invitation);
         }
@@ -307,6 +317,9 @@ Room room_check_in(const std::string& url, const RoomCheckIn& me) {
     const std::string body = "{\"secret\":" + Quoted(me.secret) + ",\"name\":" + Quoted(me.name) + (me.country.empty() ? "" : ",\"country\":" + Quoted(me.country)) + ",\"games\":" + QuotedList(me.games) +
                              ",\"protocol\":" + std::to_string(me.protocol) + ",\"version\":" + Quoted(me.version) +
                              ",\"invitable\":" + (me.invitable ? "true" : "false") + ",\"blocked\":" + QuotedList(me.blocked) +
+                             ",\"asks\":true" + (me.away ? ",\"away\":true" : "") +
+                             (me.ask_to.empty() ? "" : ",\"ask\":{\"to\":" + Quoted(me.ask_to) + ",\"game\":" + Quoted(me.ask_game) +
+                                                           ",\"title\":" + Quoted(me.ask_title) + "}") +
                              (me.lobby ? ",\"lobby\":true}" : "}");
     std::string json;
     if (Post(url, body, &json) != 0 || json.find("\"players\"") == std::string::npos) {
@@ -323,6 +336,12 @@ Room room_check_in(const std::string& url, const RoomCheckIn& me) {
     room.players = Players(json, "players");
     room.others = Players(json, "others");
     room.invitations = Invitations(json);
+    // (the player's own challenge: "ask":{"to","game","state"}, outside the lists)
+    const size_t ask = json.find("\"ask\":{");
+    if (ask != std::string::npos) {
+        const size_t end = json.find('}', ask);
+        room.ask = {Text(json, ask, end, "to"), Text(json, ask, end, "game"), Text(json, ask, end, "state")};
+    }
     return room;
 }
 
@@ -332,6 +351,12 @@ void room_leave(const std::string& url, const std::string& secret) {
 
 void room_decline(const std::string& url, const std::string& secret, const std::string& code) {
     PostAway(url + "/decline", "{\"secret\":" + Quoted(secret) + ",\"code\":" + Quoted(code) + "}");
+}
+
+bool room_accept(const std::string& url, const std::string& secret, const std::string& from) {
+    std::string json;
+    return Post(url + "/accept", "{\"secret\":" + Quoted(secret) + ",\"from\":" + Quoted(from) + "}", &json) == 0 &&
+           json.find("\"accepted\":true") != std::string::npos;
 }
 
 std::string new_room_secret() {

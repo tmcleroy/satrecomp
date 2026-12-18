@@ -20,6 +20,10 @@
 #include <string>
 #include <vector>
 
+namespace satrecomp {
+struct Feature;
+}
+
 namespace port {
 
 class Menu {
@@ -28,6 +32,14 @@ public:
 
     // withStates: show the save state rows and the reset point's
     void Open(bool withStates);
+    // During an online match: the match's own menu, drawn over the game, which goes on for both players (the frontend
+    // draws it on the readout: hud.h, SetHudPanel). Its command row has Mute and Leave match (Action::Quit) and its one
+    // tab this player's own settings (NetShared: the picture's look, the touch controls, the online readout, the
+    // soundtrack); nothing that changes the game is in it.
+    void OpenMatch();
+    bool MatchOpen() const {
+        return m_match && m_menu.IsOpen();
+    }
     void Close() {
         m_menu.Close();
     }
@@ -91,8 +103,9 @@ public:
     std::function<std::vector<recomp::shaders::Parameter>()> shaderParameters;
     std::function<std::vector<float>()> shaderValues;
     std::function<void(size_t parameter, float value)> setShaderValue;
+    // (not a match's menu, which has no such rows: Configure would put the game's whole menu in its place)
     void Refresh() {
-        if (m_menu.IsOpen()) {
+        if (m_menu.IsOpen() && !m_match) {
             Configure(m_withStates);
         }
     }
@@ -118,12 +131,14 @@ public:
 private:
     // Tells the shared menu what this one has: its rows, the features, the speeds
     void Configure(bool withStates);
+    bool Fixed(const satrecomp::Feature &feature) const;
     // (the speeds alone, so that - and = work before the menu is first opened)
     void ConfigureSpeeds();
 
     void LoadHotkeys();
 
     recomp::Menu m_menu;
+    bool m_match = false; // (m_menu is the match's menu: OpenMatch)
     bool m_configured = false;
     bool m_withStates = true;
     recomp::Hotkeys m_hotkeys;

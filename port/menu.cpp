@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of satrecomp: https://github.com/tmcleroy/satrecomp
 // The in-game menu (menu.h): the shared menu told what a Saturn game's is made of.
 #include "menu.h"
+#include "netplay.h"
 
 #include "game.h"
 #include "pictures.h"
@@ -57,17 +58,71 @@ namespace {
         }
         return static_cast<int>(std::size(kOrder));
     }
-    // The first page's own rows
-    enum { kSetResetPoint = 1, kGoToResetPoint };
+    // The first page's own rows (and the match menu's Leave match)
+    enum { kSetResetPoint = 1, kGoToResetPoint, kLeaveMatch };
+    constexpr const char *kMatchPage = "Match";
 } // namespace
 
 void Menu::Open(bool withStates) {
+    m_match = false;
     Configure(withStates);
     m_menu.Open();
 }
 
+void Menu::OpenMatch() {
+    m_match = true;
+    m_configured = false; // (the game's menu configured again the next time it opens)
+    recomp::MenuConfig config;
+    config.bar = {{recomp::MenuRow::Mute},
+                  {recomp::MenuRow::Action, kLeaveMatch, "Leave match",
+                   "Ends the match for both players and quits the game (the other player is told)."}};
+    config.groups = {{{recomp::MenuRow::Page, 0, kMatchPage}}, {{recomp::MenuRow::Resume}}}; // (not shown when tabbed)
+    config.pages.push_back({kMatchPage, "", "Your own settings: how the picture looks to you, and what the match shows you. "
+                                            "The game goes on meanwhile; the rest is the host's, set before hosting.", false});
+    config.tabs.push_back({kMatchPage, {kMatchPage}});
+    // (only this player's own: NetShared says which, each checked to leave the game's memory as it is)
+    m_ids.clear();
+    m_of.clear();
+    const std::vector<satrecomp::Feature> &all = satrecomp::TheGame().features;
+    for (size_t i = 0; i < all.size(); i++) {
+        if (InGameMenu(all[i]) && !Fixed(all[i]) && NetShared(all[i].name, all[i].category) == NetShare::Own) {
+            m_of.push_back(i);
+        }
+    }
+    std::stable_sort(m_of.begin(), m_of.end(), [&all](size_t a, size_t b) { return MenuRank(all[a].name) < MenuRank(all[b].name); });
+    for (const size_t i : m_of) {
+        m_ids.push_back(all[i].name);
+        config.features.push_back({kMatchPage, all[i].title, all[i].description, {all[i].choices.begin(), all[i].choices.end()}});
+    }
+    config.value = [this](size_t row) { return row < m_of.size() ? satrecomp::FeatureSetting(satrecomp::TheGame().features[m_of[row]].name) : 0; };
+    config.setValue = [this](size_t row, int value) {
+        if (row < m_of.size()) {
+            satrecomp::SetFeatureValue(satrecomp::TheGame().features[m_of[row]].name, value);
+        }
+    };
+    config.muted = [this] { return muted; };
+    config.setMuted = [this](bool to) { muted = to; };
+    config.confirmName = recomp::sdl::kConfirmName;
+    config.closeName = recomp::sdl::kCloseName;
+    config.tabsName = recomp::sdl::kTabsName;
+    config.backName = recomp::sdl::kBackName;
+#ifdef SATRECOMP_ICON
+    static const recomp::MenuIcon icon = recomp::sdl::MenuIconOf(kIconPng, kIconPngSize);
+    config.icon = icon;
+#endif
+    m_commands.clear();
+    m_menu.Configure(std::move(config));
+    m_menu.Open();
+}
+
+// (a row that can't be changed: a best)
+bool Menu::Fixed(const satrecomp::Feature &feature) const {
+    return ReadOnly(feature.name);
+}
+
 void Menu::Configure(bool withStates) {
     m_configured = true;
+    m_match = false;
     m_withStates = withStates;
     namespace layout = recomp::layout;
     recomp::MenuConfig config;
@@ -153,14 +208,14 @@ void Menu::Configure(bool withStates) {
             }
             return;
         }
-        if (row < m_of.size() && !ReadOnly(satrecomp::TheGame().features[m_of[row]].name)) {
+        if (row < m_of.size() && !Fixed(satrecomp::TheGame().features[m_of[row]])) {
             satrecomp::SetFeatureValue(satrecomp::TheGame().features[m_of[row]].name, value);
         }
     };
     // (a best: only the one it is, Left and Right pass it by)
     config.offered = [this](size_t row, int choice) {
         (void)choice;
-        return !(row < m_of.size() && ReadOnly(satrecomp::TheGame().features[m_of[row]].name));
+        return !(row < m_of.size() && Fixed(satrecomp::TheGame().features[m_of[row]]));
     };
     layout::Speeds(config, true);
     config.speedDescription = "Left/Right: slow motion, or faster than the Saturn. While playing, P (or F4) stops the game and starts it "
@@ -301,12 +356,18 @@ void Menu::ConfigureSpeeds() {
 }
 
 recomp::layout::Speed Menu::Rate() const {
+    if (m_match) {
+        return recomp::layout::SpeedOf(recomp::layout::kFull); // (a match's menu has no speeds: the match is at full speed)
+    }
     // (the shared menu's place in the list, which is -1 until the menu is first told of the list: full speed)
     const int at = m_menu.Speed();
     return recomp::layout::SpeedOf(at < 0 ? recomp::layout::kFull : at);
 }
 
 void Menu::Faster(int by) {
+    if (m_match) {
+        return;
+    }
     ConfigureSpeeds();
     m_menu.SetSpeed(m_menu.Speed() + by);
 }
@@ -342,7 +403,8 @@ Menu::Action Menu::ActionOf(const recomp::Menu::Chosen &chosen) {
     case recomp::Menu::Chosen::Reset: return Action::ResetGame;
     case recomp::Menu::Chosen::ResetOptions: return Action::ResetOptions;
     case recomp::Menu::Chosen::Command: return chosen.id >= 0 && chosen.id < static_cast<int>(m_commands.size()) ? m_commands[static_cast<size_t>(chosen.id)] : Action::None;
-    case recomp::Menu::Chosen::Action: return chosen.id == kSetResetPoint ? Action::SetResetPoint : Action::GoToResetPoint;
+    case recomp::Menu::Chosen::Action:
+        return chosen.id == kLeaveMatch ? Action::Quit : chosen.id == kSetResetPoint ? Action::SetResetPoint : Action::GoToResetPoint;
     default: return Action::None;
     }
 }
