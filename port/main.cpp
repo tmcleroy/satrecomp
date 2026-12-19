@@ -9,6 +9,7 @@
 #include "../recomp-common/state_slots.h"
 
 #include "png_write.h"
+#include "state_file.h"
 #include "hle_bios.h"
 #ifdef SATRECOMP_OWN_MACHINE
 #include "../machine/machine.h"
@@ -1197,10 +1198,14 @@ bool Port::GoToResetPoint(std::string &error) {
 }
 
 bool Port::SaveState(const std::string &path, std::string &error) {
-    std::vector<uint8_t> data;
+    std::vector<uint8_t> data, packed;
     SaveStateData(data);
+    if (!satrecomp::PackState(data, packed)) {
+        error = "The state could not be written.";
+        return false;
+    }
     std::ofstream file(path, std::ios::binary);
-    file.write(reinterpret_cast<const char *>(data.data()), static_cast<std::streamsize>(data.size()));
+    file.write(reinterpret_cast<const char *>(packed.data()), static_cast<std::streamsize>(packed.size()));
     if (!file) {
         error = "The state could not be written.";
         return false;
@@ -1222,6 +1227,10 @@ bool Port::LoadState(const std::string &path, std::string &error) {
     std::vector<uint8_t> data;
     if (!ReadFile(path, data)) {
         error = "There is no state in this slot.";
+        return false;
+    }
+    if (!satrecomp::UnpackState(data)) {
+        error = "The state could not be read.";
         return false;
     }
     return LoadStateData(data, error);
