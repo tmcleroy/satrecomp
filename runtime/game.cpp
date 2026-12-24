@@ -47,7 +47,8 @@ std::vector<recomp::FeatureInfo> FeatureList() {
     std::vector<recomp::FeatureInfo> list;
     for (const Feature &feature : TheGame().features) {
         list.push_back({feature.name, feature.category, feature.title, feature.description, feature.flags,
-                        {feature.choices.begin(), feature.choices.end()}});
+                        {feature.choices.begin(), feature.choices.end()}, {feature.ids.begin(), feature.ids.end()},
+                        {feature.numbered.begin(), feature.numbered.end()}});
     }
     return list;
 }

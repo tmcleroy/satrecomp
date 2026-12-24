@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
+  (softer, the colours bleeding) and with scanlines.
 - **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
   missed. Recordings stay stereo.
 - Opening a game executable without arguments uses the launcher’s saved disc path and settings. If the disc is missing, the launcher opens that game’s setup page.
