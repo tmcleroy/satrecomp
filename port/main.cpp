@@ -171,6 +171,10 @@ static void RegisterPortFeatures() {
     // (online play, port/online.h: what a match shows over the picture, each player's own; and the set, the host's choice,
     // for a game that says who won a match. Set on the launcher)
     if (Netplay::kOffered) {
+        game.features.push_back({"overlay_text", "Display", "Overlay text",
+                                 "The size of what an online match writes over the game: the names, the score, the ping and the input "
+                                 "delay. A line that doesn't fit is drawn smaller.",
+                                 0, {"Medium", "Large", "Extra large", "Small"}});
         game.features.push_back({"online_ping", "Online", "Ping",
                                  "In an online match, at the bottom of the picture: the time a packet takes to the other player's "
                                  "machine and back.",

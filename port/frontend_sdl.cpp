@@ -1476,7 +1476,7 @@ int RunWindowed(Port &port) {
                 for (size_t i = 0; i < text.size(); i++) {
                     lines.push_back({0.5f, 0.40f + 0.07f * static_cast<float>(i), 0, text[i]});
                 }
-                SetHudPortLines(lines);
+                SetHudPortLines(lines, match.net && !match.net->code.empty() ? 1 : -1); // (the code, WaitingText's second)
                 waitPicture.assign(640 * 480, 0xFF000000u);
                 DrawHud(waitPicture.data(), 640, 480);
                 SetHudPortLines({});

@@ -4,9 +4,11 @@
 #include "hud.h"
 
 #include "game.h"
+#include "../recomp-common/overlay_text.h"
 #include "../recomp-common/text.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace port {
@@ -15,6 +17,7 @@ namespace {
     std::string g_note;
     uint64_t g_noteSerial = 0;
     std::vector<satrecomp::HudLine> g_portLines;
+    int g_largest = -1, g_size = 0; // (SetHudPortLines; overlay_text's value)
 
     struct Rgba {
         uint8_t r, g, b, a;
@@ -83,11 +86,15 @@ void SetHudNote(const std::string &text) {
         g_noteSerial++;
     }
 }
-void SetHudPortLines(const std::vector<satrecomp::HudLine> &lines) {
-    if (lines != g_portLines) {
-        g_portLines = lines;
-        g_noteSerial++;
+void SetHudPortLines(const std::vector<satrecomp::HudLine> &lines, int largest) {
+    const int size = satrecomp::FeatureValue("overlay_text");
+    if (largest == g_largest && size == g_size && lines == g_portLines) {
+        return;
     }
+    g_portLines = lines;
+    g_largest = largest;
+    g_size = size;
+    g_noteSerial++;
 }
 namespace {
     std::function<void(uint32_t *, int, int)> g_panel;
@@ -155,7 +162,6 @@ void DrawHud(uint32_t *pixels, int width, int height) {
     if (!g_note.empty()) {
         lines.push_back({0.5f, 0.02f, 0, g_note});
     }
-    lines.insert(lines.end(), g_portLines.begin(), g_portLines.end());
     const float pad = 3 * d;
     for (const satrecomp::HudLine &line : lines) {
         if (line.text.empty()) {
@@ -167,6 +173,37 @@ void DrawHud(uint32_t *pixels, int width, int height) {
         const float y = std::clamp(line.y * static_cast<float>(height), 0.0f, std::max(static_cast<float>(height) - h, 0.0f));
         layer.Rect(x, y, w, h, kPanel);
         layer.Text(x + pad, y + pad, d, kWhite, line.text);
+    }
+    // The port's own (an online match's), in the Overlay text size
+    namespace overlay = recomp::overlay;
+    constexpr overlay::Size kSizes[] = {overlay::Size::Medium, overlay::Size::Large, overlay::Size::ExtraLarge, overlay::Size::Small}; // (its choices)
+    const recomp::text::Canvas canvas{pixels, width, height};
+    std::vector<std::array<int, 4>> placed; // (left, top, right, bottom)
+    for (size_t i = 0; i < g_portLines.size(); i++) {
+        const satrecomp::HudLine &line = g_portLines[i];
+        if (line.text.empty()) {
+            continue;
+        }
+        int dot = static_cast<int>(d);
+        const overlay::Size size = overlay::Fitting(line.text, static_cast<int>(i) == g_largest ? overlay::Size::ExtraLarge : kSizes[std::clamp(g_size, 0, 3)],
+                                                    width / dot - 6);
+        while (dot > 1 && (overlay::Width(line.text, size) + 6) * dot > width) {
+            dot--;
+        }
+        const int w = (overlay::Width(line.text, size) + 6) * dot, h = overlay::LineHeight(size) * dot;
+        const int at = static_cast<int>(line.x * static_cast<float>(width));
+        const int x = std::clamp(line.align < 0 ? at : line.align > 0 ? at - w : at - w / 2, 0, std::max(width - w, 0));
+        int y = std::clamp(static_cast<int>(line.y * static_cast<float>(height)), 0, std::max(height - h, 0));
+        for (size_t tries = 0; tries <= placed.size(); tries++) {
+            const auto met = std::find_if(placed.begin(), placed.end(), [&](const std::array<int, 4> &r) { return r[0] < x + w && r[2] > x && r[1] < y + h && r[3] > y; });
+            if (met == placed.end()) {
+                break;
+            }
+            y = line.y > 0.8f ? (*met)[1] - h - dot : (*met)[3] + dot;
+        }
+        placed.push_back({x, y, x + w, y + h});
+        layer.Rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w), static_cast<float>(h), kPanel);
+        overlay::Draw(canvas, static_cast<float>(x + 3 * dot), static_cast<float>(y), size, {255, 255, 255, 255}, line.text, dot);
     }
     if (g_frameTime) {
         // (drawn small, then each of its dots as large as the lines' and its box as see-through as theirs)

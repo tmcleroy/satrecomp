@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Overlay text** (Display): what an online match writes over the game (the names, the score, the ping and the input delay) in
+  Small, Medium (the usual), Large or Extra large letters, with a dark outline, each dot a whole number of pixels, so they read
+  on a CRT too. The match's code to give is as large as fits. The Frame time graph's numbers are larger too.
 - **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
   missed. Recordings stay stereo.
 - Opening a game executable without arguments uses the launcher’s saved disc path and settings. If the disc is missing, the launcher opens that game’s setup page.
