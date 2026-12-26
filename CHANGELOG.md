@@ -21,6 +21,10 @@
     shares the area all the while it runs, and each look took a word out of a sector being transferred.
 - **CD drive**: the sectors of an audio track are not put into the data buffer. A game that started music with a play
   command and then emptied the buffer took them for a file (Bulk Slash stopped with an illegal instruction).
+- **Vertical cell scroll** (`video/layers.cpp`, `video/regs.cpp`; docs/VIDEO.md): NBG0 and NBG1 with a vertical
+  position per cell (8 dots) along the line, from the table in VRAM, on cell and bitmap screens. Which of the table's
+  entries are a screen's comes from the reads of the table in the VRAM access cycle. Mega Man 8's movies, which keep
+  their picture sheared in VRAM and straighten it with this and line scroll, were drawn in stripes without it.
 - **The in-game menu in your own colours**: a cog beside Resume opens eight themes and every colour of the menu, each set on
   a colour wheel or typed as red, green and blue or hex. **Export theme** writes them to a JSON file, which works in any of
   these ports; to import one, put it in the `menu_themes` folder or drop it on the open menu.
