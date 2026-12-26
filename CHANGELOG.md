@@ -4,6 +4,33 @@
 
 - **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
   (softer, the colours bleeding) and with scanlines.
+- A third game, Saturn Bomberman, starts on the toolkit and plays (its licence screen, opening movie, title,
+  menus, Normal, Battle and Master games), with no routine of its replaced: it uses Sega's file library as it
+  is, through the CD drive. What it needed:
+  - The SH-2's watchdog timer: its counter and, in interval mode, the interrupt (the game serves its file
+    requests from it).
+  - The ROM routines a disc's own licence screen code calls (the pointers at 5E4, 5E8 and 5EC): the game runs
+    that code itself while it loads its main program. They do nothing here; the screen stays empty.
+  - The CD drive's file system commands: change directory (70), read directory (71), the entries held (72),
+    file information (73), read file (74), abort (75).
+  - The CD drive's selector: the filter the drive is connected to (30), a filter's range of frame addresses
+    (40), mode (44) and outputs (46), and the buffer's partitions each by itself (48, 51 to 54, 61 to 63).
+    Subheader conditions (42) are still not compared.
+  - Play by track (10 with a track and an index): audio tracks are played by the port's music player
+    (`runtime/music.h`) into the sound chip's CD input, and the drive reports where it is.
+  - Only the drive's own addresses answer (4 KiB of every 32 KiB of its megabyte, its registers repeated every
+    64 bytes). Every other address there was taken for the data port: the game looks for the modem that
+    shares the area all the while it runs, and each look took a word out of a sector being transferred.
+- **CD drive**: the sectors of an audio track are not put into the data buffer. A game that started music with a play
+  command and then emptied the buffer took them for a file (Bulk Slash stopped with an illegal instruction).
+- **Vertical cell scroll** (`video/layers.cpp`, `video/regs.cpp`; docs/VIDEO.md): NBG0 and NBG1 with a vertical
+  position per cell (8 dots) along the line, from the table in VRAM, on cell and bitmap screens. Which of the table's
+  entries are a screen's comes from the reads of the table in the VRAM access cycle. Mega Man 8's movies, which keep
+  their picture sheared in VRAM and straighten it with this and line scroll, were drawn in stripes without it.
+- **The in-game menu in your own colours**: a cog beside Resume opens eight themes and every colour of the menu, each set on
+  a colour wheel or typed as red, green and blue or hex. **Export theme** writes them to a JSON file, which works in any of
+  these ports; to import one, put it in the `menu_themes` folder or drop it on the open menu.
+- **Android TV**: the app is listed among a TV's apps, with a picture of its own.
 - **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
   missed. Recordings stay stereo.
 - Opening a game executable without arguments uses the launcher’s saved disc path and settings. If the disc is missing, the launcher opens that game’s setup page.
