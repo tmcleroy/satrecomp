@@ -53,6 +53,7 @@ kaneko = "Kaneko"
 seibu = "Seibu Kaihatsu"
 seta = "Seta"
 taito = "Taito"
+namco = "Namco"
 
 # board key = { label, family }
 [board]
@@ -77,6 +78,8 @@ seibuspi = { label = "Seibu SPI", family = "seibu" }
 ssv = { label = "Seta SSV", family = "seta" }
 zn1 = { label = "Sony ZN-1", family = "sony-zn" }
 zn2 = { label = "Sony ZN-2", family = "sony-zn" }
+system11 = { label = "Namco System 11", family = "namco" }
+system12 = { label = "Namco System 12", family = "namco" }
 taitof2 = { label = "Taito F2", family = "taito" }
 
 [orientation]
