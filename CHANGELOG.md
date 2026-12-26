@@ -19,6 +19,8 @@
   - Only the drive's own addresses answer (4 KiB of every 32 KiB of its megabyte, its registers repeated every
     64 bytes). Every other address there was taken for the data port: the game looks for the modem that
     shares the area all the while it runs, and each look took a word out of a sector being transferred.
+- **CD drive**: the sectors of an audio track are not put into the data buffer. A game that started music with a play
+  command and then emptied the buffer took them for a file (Bulk Slash stopped with an illegal instruction).
 - **The in-game menu in your own colours**: a cog beside Resume opens eight themes and every colour of the menu, each set on
   a colour wheel or typed as red, green and blue or hex. **Export theme** writes them to a JSON file, which works in any of
   these ports; to import one, put it in the `menu_themes` folder or drop it on the open menu.
