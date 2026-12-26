@@ -1,0 +1,4 @@
+# From Retro Crisis' GDV-NTSC presets, 2026.09.27 (https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC), GPL-3.0:
+# "4K Flat/RC GDV-NTSC - DOS - High Res - Clean.slangp". Changed here: this note, the name, and the paths.
+#reference "crt-dos-scanlines.slangp"
+intres = "0.500000"

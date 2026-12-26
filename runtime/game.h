@@ -28,6 +28,10 @@ struct Feature {
     unsigned flags = 0;      // kFeatureEnhanced, kFeatureExclusive, ...
     // For a choice of several things rather than on or off: their names, the first meaning off
     std::vector<const char *> choices = {};
+    // A choice kept by name, as recomp-common's FeatureInfo::ids and ::numbered (settings.h): its ids, one for each choice,
+    // and what the numbers of an older build meant. Empty: kept by number.
+    std::vector<const char *> ids = {};
+    std::vector<const char *> numbered = {};
 };
 enum : unsigned {
     kFeatureEnhanced = 2,  // on in the launcher's "Enhanced" preset

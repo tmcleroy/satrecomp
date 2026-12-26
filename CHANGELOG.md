@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
+  (softer, the colours bleeding) and with scanlines.
 - A third game, Saturn Bomberman, starts on the toolkit and plays (its licence screen, opening movie, title,
   menus, Normal, Battle and Master games), with no routine of its replaced: it uses Sega's file library as it
   is, through the CD drive. What it needed:
