@@ -184,7 +184,7 @@ void DrawHud(uint32_t *pixels, int width, int height) {
         if (line.text.empty()) {
             continue;
         }
-        int dot = static_cast<int>(d);
+        int dot = std::max((height + 32) / 240, 1); // (a 448-line picture's as a 480-line one's: 2 pixels)
         const overlay::Size size = overlay::Fitting(line.text, static_cast<int>(i) == g_largest ? overlay::Size::ExtraLarge : kSizes[std::clamp(g_size, 0, 3)],
                                                     width / dot - 6);
         while (dot > 1 && (overlay::Width(line.text, size) + 6) * dot > width) {
