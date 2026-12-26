@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Overlay text** (Display): what an online match writes over the game (the names, the score, the ping and the input delay) in
+  Small, Medium (the usual), Large or Extra large letters, with a dark outline, each dot a whole number of pixels, so they read
+  on a CRT too. The match's code to give is as large as fits. The Frame time graph's numbers are larger too.
 - **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
   (softer, the colours bleeding) and with scanlines.
 - A third game, Saturn Bomberman, starts on the toolkit and plays (its licence screen, opening movie, title,

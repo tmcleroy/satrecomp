@@ -17,7 +17,9 @@ namespace port {
 // A line of the port's own, at the top (paused, the speed, a reset point set); empty: none
 void SetHudNote(const std::string &text);
 // Lines of the port's own besides (an online match's names, ping and delay: frontend_sdl.cpp); empty: none
-void SetHudPortLines(const std::vector<satrecomp::HudLine> &lines);
+// They are in the Overlay text size (the feature "overlay_text"; recomp-common/overlay_text.h), or the largest under it that
+// fits the picture; line `largest` (a match's code) as large as fits; one that would cover another is moved clear of it
+void SetHudPortLines(const std::vector<satrecomp::HudLine> &lines, int largest = -1);
 // A panel drawn over everything else (an online match's menu, over the game that goes on: frontend_sdl.cpp), and
 // HudPanelChanged when what it draws has changed; an empty function: none
 void SetHudPanel(std::function<void(uint32_t *pixels, int width, int height)> panel);

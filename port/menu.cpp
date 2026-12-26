@@ -47,7 +47,7 @@ namespace {
     int MenuRank(const std::string &name) {
         static const char *const kOrder[] = {
             "run_ahead", "rewind", "music_carries_on", "quick_rounds",                                         // Game
-            "display_shader", "display_shape", "display_scaling", "widescreen", "free_camera", "frame_time_graph",              // Display
+            "display_shader", "display_shape", "display_scaling", "widescreen", "free_camera", "overlay_text", "frame_time_graph",              // Display
             "custom_soundtrack", "custom_soundtrack_volume", "mono_sound",                                                  // Sound
             "touch_controls",
         };
