@@ -19,6 +19,7 @@ struct Json {
     std::vector<Json> items;
     std::vector<std::pair<std::string, Json>> fields;
 
+    Json();
     const Json& operator[](const char* key) const {
         static const Json kNone;
         for (const auto& [name, value] : fields) {
@@ -29,6 +30,8 @@ struct Json {
         return kNone;
     }
 };
+// (after the struct: made inside it as C++20, clang with GCC's library asks for a whole Json too early and stops)
+inline Json::Json() = default;
 
 class JsonReader {
 public:

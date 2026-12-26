@@ -77,6 +77,8 @@ FetchContent_Declare(stb
 # Hangul for both weights, including when the language picker is opened in English.
 FetchContent_Declare(gowun
     URL https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c9/ofl/gowundodum/GowunDodum-Regular.ttf
+        https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c9/ofl/gowundodum/GowunDodum-Regular.ttf
+        https://github.com/google/fonts/raw/ba5b6e57f9ba58c9/ofl/gowundodum/GowunDodum-Regular.ttf
     URL_HASH SHA256=a6e457933227483a11758fd0947bc74422a106d46f0bf057fdaa5af94a30067d
     DOWNLOAD_NO_EXTRACT TRUE)
 FetchContent_MakeAvailable(imgui inter stb gowun)
