@@ -1405,14 +1405,16 @@ bool Menu::TypeKey(char c, bool again) {
         return false;
     }
     const bool digit = c >= '0' && c <= '9';
+    // (taken: not one of the menu's buttons too, whatever a port has on it: E is the next tab, A often Confirm)
+    const unsigned typedKeys = std::exchange(m_typedKeys, ~0u);
     if (std::exchange(m_movedOn, false) && (c == ',' || c == '\t')) {
         return true;
     }
     if (c == '\b') {
         if (m_typed.empty()) {
+            m_typedKeys = typedKeys;
             return again; // (nothing typed: Back, as ever; but not from the key still held that took the last one away)
         }
-        m_typedKeys |= kMenuBack;
         m_typed.pop_back();
     } else if (c == '\t' || c == ',') {
         m_wheelPart = m_wheelPart < kOnRed || m_wheelPart == kOnHex ? kOnRed : m_wheelPart + 1;
@@ -1423,9 +1425,6 @@ bool Menu::TypeKey(char c, bool again) {
         m_typed.clear();
         return true;
     } else if (m_wheelPart == kOnHex && (digit || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) {
-        if (c == 'e' || c == 'E') {
-            m_typedKeys |= kMenuTabNext;
-        }
         if (m_typed.size() >= 6) {
             m_typed.clear();
         }
@@ -1440,6 +1439,7 @@ bool Menu::TypeKey(char c, bool again) {
         }
         m_typed += c;
     } else {
+        m_typedKeys = typedKeys;
         return false;
     }
     if (m_wheelPart == kOnHex) {
