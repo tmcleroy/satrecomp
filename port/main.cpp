@@ -1131,7 +1131,7 @@ std::string Port::StatePath(int slot) const {
 
 #ifdef SATRECOMP_OWN_MACHINE
 namespace {
-    constexpr uint32_t kStateMagic = 0x53525354, kStateVersion = 9; // (9: the CD music's place for a custom soundtrack)
+    constexpr uint32_t kStateMagic = 0x53525354, kStateVersion = 10; // (10: the CD drive's filters and directories, and the SH-2 watchdog timer)
 
     // Everything a later moment depends on, in one order for writing and reading
     void StateOf(Port &port, satrecomp::Archive &ar) {
