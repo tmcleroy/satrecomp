@@ -122,6 +122,8 @@ struct Online {
     // Arcade while waiting: when the player switches it on ([online] arcade), Host adds `arcade_argument`, and the
     // host plays the game alone until the other player comes, who joins the game as it is. nullptr: no such switch.
     const char *arcade_argument = nullptr; // "--net-arcade"
+    // Whether Arcade while waiting is on until the player switches it ([online] arcade)
+    bool arcade_default = false;
     // Input delay: the host's choice of frames each player's controls wait ([online] delay, 0 to 8, under Host), which
     // Host and Invite add as `delay_argument N` when the player has chosen one (the game's own default otherwise); the
     // game tells the one joining. nullptr: no such choice.
@@ -148,6 +150,11 @@ struct Online {
     const char *spectators_argument = nullptr; // host opt-in to spectators
     // Whether Allow spectators is on until the player switches it ([online] spectators)
     bool spectators_default = false;
+    // IP addresses (this machine's, a match's on the network, the one last joined) are shown only when the player asks:
+    // players stream this window. `address_feature`: the game's own on/off feature for it, whose value the launcher goes
+    // by as well, so that one switch does for both; nullptr: a switch of the launcher's, Show IP addresses ([online]
+    // show_addresses), with the online settings.
+    const char *address_feature = nullptr; // "online_show_address"
 };
 
 // The player's own shader presets (own_shaders.h): the choice of a feature's (a Shader feature's "Your own") that draws
@@ -393,6 +400,10 @@ struct CollectionGame {
     // stands), or nullptr: not said. When the games name both, the Games page and the Library's Filter & Sort have a
     // choice of which to list, as for the hardware. (Last, as genre: `c.games.back().orientation = "Tate"`.)
     const char *orientation = nullptr;
+    // Who made it, as the player reads it ("Cave"; several, "||" between them: "Raizing||Eighting"), or nullptr: its catalog
+    // entry's (games/<id>/game.toml's `developer`, with LAUNCHER_CATALOG set: launcher.cmake), else, for a version or a
+    // mod, its game's. The Library's Filter & Sort has a pill for each developer of two games or more.
+    const char *developer = nullptr;
 };
 
 // A choice of a multi-game mode's: a row of its card on the Multi game page, kept in launcher.ini under

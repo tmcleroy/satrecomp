@@ -592,6 +592,25 @@ bool check_box(const char* id_text, const char* label, bool value, ImU32 ink) {
     return pressed;
 }
 
+// A five-pointed star (a favourite's mark): filled, or its outline
+void star(ImDrawList* list, ImVec2 centre, float radius, ImU32 colour, bool filled, float thickness) {
+    ImVec2 points[10];
+    for (int i = 0; i < 10; i++) {
+        const float r = i % 2 ? radius * 0.45f : radius;
+        const float angle = -1.5707963f + i * 0.6283185f;
+        points[i] = ImVec2(centre.x + std::cos(angle) * r, centre.y + std::sin(angle) * r);
+    }
+    if (filled) {
+        for (int i = 0; i < 10; i++) {
+            list->AddTriangleFilled(centre, points[i], points[(i + 1) % 10], colour);
+        }
+    } else {
+        for (int i = 0; i < 10; i++) {
+            list->AddLine(points[i], points[(i + 1) % 10], colour, thickness);
+        }
+    }
+}
+
 void chevron(ImVec2 center, float value, ImU32 ink, bool down) {
     float h = value * 0.5f;
     ImDrawList* list = ImGui::GetWindowDrawList();

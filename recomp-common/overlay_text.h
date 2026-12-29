@@ -23,11 +23,25 @@ enum class Size {
 };
 constexpr int kSizes = 4;
 
+// Where the text goes instead of the game's picture, while there is such a place: letters of the screen's size
+// (overlay_letters.h), which have widths of their own. In the picture's pixels, as all here is.
+struct Layer {
+    virtual ~Layer() = default;
+    virtual void Begin(int columns, int lines) = 0; // (a picture of that size, to be written over from the start)
+    virtual int Width(const std::string &text, Size size) = 0;
+    virtual void Line(float x, float y, Size size, text::Color colour, const std::string &text) = 0;
+    virtual int LineHeight(Size size) const { return size == Size::ExtraLarge ? 15 : size == Size::Large ? 12 : 8; }
+};
+inline Layer *g_layer = nullptr;
+
 // A letter's cell across, and a line's box (its letters and a pixel or two over and under them), in pixels
 constexpr int CharWidth(Size size) {
     return size == Size::Small ? 6 : size == Size::ExtraLarge ? 12 : 7;
 }
-constexpr int LineHeight(Size size) {
+inline int LineHeight(Size size) {
+    if (g_layer) {
+        return g_layer->LineHeight(size);
+    }
     return size == Size::Small || size == Size::Medium ? 10 : 17;
 }
 constexpr int HangulWidth(Size size) {
@@ -35,11 +49,35 @@ constexpr int HangulWidth(Size size) {
 }
 
 inline int Width(const std::string &text, Size size) {
+    if (g_layer) {
+        return g_layer->Width(text, size);
+    }
     int width = 0;
     for (size_t at = 0, bytes = 0; at < text.size(); at += bytes) {
         width += text::Hangul(text::Decode(text.data() + at, text.size() - at, bytes)) ? HangulWidth(size) : CharWidth(size);
     }
     return std::max(0, width - 1); // (the last letter's gap left out)
+}
+
+// A reading's number, for words around it that are to stay where they are as it changes: at least `places` characters, filled up
+// from the left, each as wide as the next (on the layer the digits have widths of their own: there kEvenDigit's stand for
+// them, all as wide as the widest, and kEvenDigit + 10 for a blank one)
+constexpr uint32_t kEvenDigit = 0xE000;
+inline std::string Number(const std::string &number, size_t places) {
+    const std::string filled = std::string(number.size() < places ? places - number.size() : 0, ' ') + number;
+    if (!g_layer) {
+        return filled;
+    }
+    std::string text;
+    for (const char c : filled) {
+        if (c == ' ' || (c >= '0' && c <= '9')) {
+            text += "\xEE\x80"; // (U+E000 to U+E00A)
+            text += static_cast<char>(0x80 + (c == ' ' ? 10 : c - '0'));
+        } else {
+            text += c;
+        }
+    }
+    return text;
 }
 
 // The size, or the largest under it that `text` fits `room` pixels in (Small where none does)
@@ -101,6 +139,10 @@ inline constexpr Bold kBold[] = {
 // One line, its box's top at y (the letters a pixel under it), each letter outlined. `dot`: how many of the canvas's pixels
 // across one of the letters' is, on a canvas that many times the game's own picture (Width and LineHeight are for 1)
 inline void Draw(const text::Canvas &canvas, float x, float y, Size size, text::Color colour, const std::string &text, int dot = 1) {
+    if (g_layer) {
+        g_layer->Line(x / static_cast<float>(dot), y / static_cast<float>(dot), size, colour, text);
+        return;
+    }
     constexpr int kAcross = 18, kDown = 24; // (a letter's dots, with room for its outline)
     const int tall = size == Size::Large || size == Size::ExtraLarge ? 2 : 1, wide = size == Size::ExtraLarge ? 2 : 1;
     for (size_t at = 0, bytes = 0; at < text.size(); at += bytes) {
@@ -161,6 +203,25 @@ inline void Draw(const text::Canvas &canvas, float x, float y, Size size, text::
             }
         }
         x += d * static_cast<float>(hangul ? HangulWidth(size) : CharWidth(size));
+    }
+}
+
+// The menu's letters (text.h's, `dot` pixels a dot; `small`, the smaller ones), for the lines laid out for those: on the layer
+// when there is one, in its usual size and in the middle of where they would be. `unit`: how many of the canvas's pixels one
+// of the game's picture is
+inline float WordsWidth(const char *words, float dot, float unit = 1, bool small = false) {
+    if (g_layer) {
+        return static_cast<float>(g_layer->Width(words, Size::Medium)) * unit;
+    }
+    return small ? text::SmallTextWidth(words, dot) : text::TextWidth(words, dot);
+}
+inline void Words(const text::Canvas &canvas, float x, float y, float dot, text::Color colour, const char *words, float unit = 1, bool small = false) {
+    if (g_layer) {
+        g_layer->Line(x / unit, y / unit + ((small ? 5.0f : 7.0f) * dot / unit - static_cast<float>(LineHeight(Size::Medium))) / 2, Size::Medium, colour, words);
+    } else if (small) {
+        canvas.SmallText(x, y, dot, colour, words);
+    } else {
+        canvas.Text(x, y, dot, 0, colour, words);
     }
 }
 

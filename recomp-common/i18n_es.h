@@ -157,8 +157,12 @@ inline constexpr Entry kSpanish[] = {
     {"Play from Steam", "Jugar desde Steam"},
     {"Add to Steam", "Añadir a Steam"},
     {"ONLINE", "EN LÍNEA"},
-    {" (UDP port {})", "(puerto UDP {})"},
+    {" (UDP port {})", " (puerto UDP {})"},
     {"Waits for the other player. The game shows a code to give them; on this network they can also join at {}.", "Espera al otro jugador. El juego muestra un código para dárselo; en esta red también puede unirse en {}."},
+    {"Waits for the other player. The game shows a code to give them.", "Espera al otro jugador. El juego muestra un código para dárselo."},
+    {"Waits for the other player, who joins by this machine's address{}. Show IP addresses, in the online settings, says it here.", "Espera al otro jugador, que se une con la dirección de esta máquina{}. Mostrar direcciones IP, en los ajustes en línea, la muestra aquí."},
+    {"Show IP addresses", "Mostrar direcciones IP"},
+    {"For playing by address. Leave it off if you stream or share your screen.", "Para jugar por dirección. Déjalo desactivado si transmites o compartes tu pantalla."},
     {"this machine's address", "la dirección de esta máquina"},
     {"Waits for the other player, who joins this machine at {}. Over the internet: this network's public address, with that port forwarded to this machine.", "Espera al otro jugador, que se une a esta máquina en {}. Por internet: la dirección pública de esta red, con ese puerto redirigido a esta máquina."},
     {"its address", "su dirección"},
@@ -189,7 +193,7 @@ inline constexpr Entry kSpanish[] = {
     {"Update…", "Actualizar…"},
     {"OPEN MATCHES", "PARTIDAS ABIERTAS"},
     {"JOIN WITH A CODE OR AN ADDRESS", "UNIRSE CON UN CÓDIGO O UNA DIRECCIÓN"},
-    {"A code, for a match its host kept out of the lobby; or the host's address, as their game shows it while it waits, for a match on this network that isn't listed above.", "Un código, para una partida que su anfitrión dejó fuera del lobby; o la dirección del anfitrión, como la muestra su juego mientras espera, para una partida en esta red que no aparece arriba."},
+    {"A code, for a match its host kept out of the lobby; or the host's address, as their game shows it with Show IP addresses on, for a match on this network that isn't listed above.", "Un código, para una partida que su anfitrión dejó fuera del lobby; o la dirección del anfitrión, como la muestra su juego con Mostrar direcciones IP activado, para una partida en esta red que no aparece arriba."},
     {"Have a code or an address for a match?", "¿Tienes el código o la dirección de una partida?"},
     {"ON THIS NETWORK", "EN ESTA RED"},
     {"Matches hosted on a computer on your network, joined straight to it: no internet needed.", "Partidas alojadas en un equipo de tu red, a las que te unes directamente: no hace falta internet."},
@@ -744,6 +748,7 @@ inline constexpr Entry kSpanish[] = {
     {"Series: {}", "Serie: {}"},
     {"Shader settings", "Ajustes del shader"},
     {"The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. Kept for each shader.", "Los ajustes propios del shader, con los nombres que les dio su autor: la intensidad de las scanlines, la máscara, la curvatura y lo demás. Se guardan para cada shader."},
+    {"The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. Kept for each shader, the same in every game.", "Los ajustes propios del shader, con los nombres que les dio su autor: la intensidad de las scanlines, la máscara, la curvatura y lo demás. Se guardan para cada shader, iguales en todos los juegos."},
     {"{} in the shader. Its own value is {}; Default puts it back.", "{} en el shader. Su valor propio es {}; Predeterminado lo restablece."},
     {"Sticks", "Sticks"},
     {"Joystick", "Joystick"},
@@ -1190,6 +1195,11 @@ inline constexpr Entry kSpanish[] = {
     {"South Africa", "Sudáfrica"},
     {"Zambia", "Zambia"},
     {"Zimbabwe", "Zimbabue"},
+    // (own_pictures.h)
+    {"NO COVER: LAUNCHER, TOOLS > COVERS, OR ADD YOUR OWN PICTURE", "SIN PORTADA: LANZADOR, HERRAMIENTAS > PORTADAS, O PON TU PROPIA IMAGEN"},
+    {"SIDE ART: YOUR PICTURE MUST BE A PNG, JPG, GIF OR BMP", "ARTE LATERAL: TU IMAGEN DEBE SER PNG, JPG, GIF O BMP"},
+    {"SIDE ART: NAME YOUR PICTURE LEFT, RIGHT OR SPLIT", "ARTE LATERAL: LLAMA A TU IMAGEN LEFT, RIGHT O SPLIT"},
+    {"SIDE ART: ON SHOWS LEFT AND RIGHT, SPLIT SHOWS SPLIT", "ARTE LATERAL: ON MUESTRA LEFT Y RIGHT, SPLIT MUESTRA SPLIT"},
 };
 
 } // namespace recomp::i18n

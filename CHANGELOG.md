@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **CRT output on Linux** (X11: a CRT on Batocera, say): the game makes its own mode at the Saturn's exact rate as it starts, as on
+  Windows, and puts the desktop back at the end. CRT picture works there too. Before, it only took a mode the system listed.
+- **Launcher: IP addresses are hidden** on the Online page until you turn on **Show IP addresses**.
 - **Overlay text** (Display): what an online match writes over the game (the names, the score, the ping and the input delay) in
   Small, Medium (the usual), Large or Extra large letters, with a dark outline, each dot a whole number of pixels, so they read
   on a CRT too. The match's code to give is as large as fits. The Frame time graph's numbers are larger too.
