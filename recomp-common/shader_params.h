@@ -9,7 +9,9 @@
 //   set_param) when it loads the preset and when the player changes a row. A row's choices are the parameter's values,
 //   from its least to its most by its step (Steps), its own value among them, which Default (the menu's) puts back.
 //
-//   The player's values are kept in each game's settings.ini, a section for each preset, by the key the port gives it
+//   The player's values are kept in shader_settings.ini beside the launcher's launcher.ini (which the launcher names in
+//   RECOMP_LAUNCHER_INI), so that every game of a collection has the same (LoadValues, KeepValue); in the game's own
+//   settings.ini where there is no launcher. A section for each preset, by the key the port gives it
 //   (the Shader feature's choice, "crt-newpixie", or Your own's preset by its name, "own:crt-pack/crt-newpixie.slangp"),
 //   so each preset keeps its own and changing back to one finds them again:
 //
@@ -25,7 +27,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "i18n.h"
@@ -38,6 +42,10 @@ constexpr const char *kParametersPage = "Shader settings";
 constexpr const char *kParametersPageDescription =
     "The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. "
     "Kept for each shader.";
+// (... of a port that keeps them with LoadValues and KeepValue)
+constexpr const char *kParametersPageSharedDescription =
+    "The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. "
+    "Kept for each shader, the same in every game.";
 constexpr size_t kMostParameters = 400; // (rows at most: the largest of RetroArch's presets have about 300)
 constexpr int kMostSteps = 401;         // (a row's values at most: a parameter of finer steps is stepped coarser)
 
@@ -213,6 +221,76 @@ inline std::vector<float> Values(const Ini &ini, const std::string &key, const s
         values.push_back(value);
     }
     return values;
+}
+
+// The file every game of a collection keeps them in: beside the launcher's launcher.ini. (A file of its own: the
+// launcher holds launcher.ini while a game runs, and would write over a change made to it.) For a game started without the
+// launcher, the nearest folder above the game's that has a launcher.ini, as gamepads.h's GamepadMappingFolders; with none,
+// the game's own settings.ini. Empty for no settings file (a run that is to leave nothing behind).
+inline std::filesystem::path SharedFile(const std::string &settingsPath) {
+    if (settingsPath.empty()) {
+        return {};
+    }
+    const char *launcher = std::getenv("RECOMP_LAUNCHER_INI");
+    // (Ini's own reading of a path as UTF-8 text)
+    if (launcher && *launcher) {
+        return Ini(std::string(launcher)).path().parent_path() / "shader_settings.ini";
+    }
+    const std::filesystem::path own = Ini(settingsPath).path();
+    std::filesystem::path at = own.parent_path();
+    for (int up = 0; up < 4 && !at.empty(); up++) {
+        std::error_code error;
+        if (std::filesystem::is_regular_file(at / "launcher.ini", error)) {
+            return at / "shader_settings.ini";
+        }
+        if (at == at.parent_path()) {
+            break;
+        }
+        at = at.parent_path();
+    }
+    return own;
+}
+
+// Values, from SharedFile. A preset no game has kept anything for there takes what this game's settings.ini has for it
+// (from before the games shared them), for every game from then on; settings.ini is left as it was.
+inline std::vector<float> LoadValues(const std::string &settingsPath, const std::string &key, const std::vector<Parameter> &parameters) {
+    const std::filesystem::path file = SharedFile(settingsPath);
+    Ini shared(file);
+    if (file.empty()) {
+        return Values(shared, key, parameters);
+    }
+    shared.load();
+    Ini own(settingsPath);
+    // (one put back to its own value is there too, empty: what the player undid does not come back)
+    const bool kept = std::any_of(parameters.begin(), parameters.end(),
+                                  [&](const Parameter &p) { return shared.has(Section(key), p.name); });
+    if (!kept && own.path() != file) {
+        own.load();
+        bool taken = false;
+        for (const Parameter &p : parameters) {
+            float value = 0.0f;
+            if (Saved(own, key, p.name, value)) {
+                Keep(shared, key, p, value);
+                taken = true;
+            }
+        }
+        if (taken) {
+            shared.save();
+        }
+    }
+    return Values(shared, key, parameters);
+}
+
+// Keep, in SharedFile, and saved. Read again first: another game may have changed it since.
+inline bool KeepValue(const std::string &settingsPath, const std::string &key, const Parameter &p, float value) {
+    const std::filesystem::path file = SharedFile(settingsPath);
+    if (file.empty()) {
+        return false;
+    }
+    Ini shared(file);
+    shared.load();
+    Keep(shared, key, p, value);
+    return shared.save();
 }
 
 } // namespace recomp::shaders

@@ -252,7 +252,7 @@ void Menu::Configure(bool withStates) {
                                "The picture's size and place on the CRT, set on the CRT itself: a test grid in place of the game, "
                                "the d-pad or the arrows moving it, the shoulders or Q and E making it narrower or wider (the "
                                "mode's own timings, never scaled). Kept for every game on this computer. Only with the CRT "
-                               "output on, on Windows."});
+                               "output on, on Windows or Linux (X11)."});
     m_commands.push_back(Action::CrtPicture);
 #endif
     if (satrecomp::TheGame().exportPictures) {

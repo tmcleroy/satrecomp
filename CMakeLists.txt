@@ -181,7 +181,7 @@ add_subdirectory("${YMIR_DIR}/libs/ymir-core" ymir-core EXCLUDE_FROM_ALL)
 endif ()
 
 # Switchres (GPL-2.0-or-later, Antonio Giner and others), the CRT's modes made at the Saturn's exact rate
-# (recomp-common/arcade_screen.h, port/frontend_sdl.cpp): downloaded and linked in statically on Windows by
+# (recomp-common/arcade_screen.h, port/frontend_sdl.cpp): downloaded and linked in statically on Windows and Linux by
 # recomp-common's switchres.cmake; nothing elsewhere
 include(recomp-common/switchres.cmake)
 recomp_switchres(${GAME})

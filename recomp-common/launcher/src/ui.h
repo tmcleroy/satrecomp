@@ -133,5 +133,7 @@ void check_mark(ImVec2 center, float size, ImU32 color);
 void cross_mark(ImVec2 center, float size, ImU32 color);
 void die(ImVec2 origin, float size);
 void chevron(ImVec2 center, float size, ImU32 color, bool down);
+// A five-pointed star (a favourite's mark): filled, or its outline
+void star(ImDrawList* list, ImVec2 centre, float radius, ImU32 colour, bool filled, float thickness = 1.5f);
 
 }

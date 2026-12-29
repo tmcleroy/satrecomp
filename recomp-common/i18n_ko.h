@@ -158,6 +158,10 @@ inline constexpr Entry kKorean[] = {
     {"ONLINE", "온라인"},
     {" (UDP port {})", " (UDP 포트 {})"},
     {"Waits for the other player. The game shows a code to give them; on this network they can also join at {}.", "다른 플레이어를 기다립니다. 게임은 코드를 보여주며, 이 네트워크에서는 {}에 참여할 수 있습니다."},
+    {"Waits for the other player. The game shows a code to give them.", "다른 플레이어를 기다립니다. 게임이 상대에게 알려 줄 코드를 보여줍니다."},
+    {"Waits for the other player, who joins by this machine's address{}. Show IP addresses, in the online settings, says it here.", "다른 플레이어가 이 기기의 주소{}로 참가하기를 기다립니다. 온라인 설정의 IP 주소 표시를 켜면 여기에 주소가 나옵니다."},
+    {"Show IP addresses", "IP 주소 표시"},
+    {"For playing by address. Leave it off if you stream or share your screen.", "주소로 대전할 때 씁니다. 방송하거나 화면을 공유한다면 꺼 두세요."},
     {"this machine's address", "이 기계의 주소"},
     {"Waits for the other player, who joins this machine at {}. Over the internet: this network's public address, with that port forwarded to this machine.", "다른 플레이어가 {}에 접속할 때까지 기다림. 인터넷 상황: 이 네트워크의 공개 주소, 해당 포트가 이 기계로 포워딩됨."},
     {"its address", "그 주소"},
@@ -188,7 +192,7 @@ inline constexpr Entry kKorean[] = {
     {"Update…", "업데이트…"},
     {"OPEN MATCHES", "참가 가능한 대전"},
     {"JOIN WITH A CODE OR AN ADDRESS", "코드나 주소로 연결하세요"},
-    {"A code, for a match its host kept out of the lobby; or the host's address, as their game shows it while it waits, for a match on this network that isn't listed above.", "매치의 호스트가 라이브에서 제외된 코드 또는 호스트의 주소(게임이 대기 중일 때 표시됨), 위에 나열되지 않은 이 네트워크 매치를 위한 것."},
+    {"A code, for a match its host kept out of the lobby; or the host's address, as their game shows it with Show IP addresses on, for a match on this network that isn't listed above.", "매치의 호스트가 라이브에서 제외된 코드 또는 호스트의 주소(호스트가 IP 주소 표시를 켜면 게임에 표시됨), 위에 나열되지 않은 이 네트워크 매치를 위한 것."},
     {"Have a code or an address for a match?", "매치에 코드나 주소가 있나요?"},
     {"ON THIS NETWORK", "이 네트워크에서"},
     {"Matches hosted on a computer on your network, joined straight to it: no internet needed.", "네트워크에 있는 컴퓨터에서 호스팅된 매치에 바로 참여: 인터넷이 필요 없습니다."},
@@ -737,6 +741,7 @@ inline constexpr Entry kKorean[] = {
     {"Series: {}", "시리즈: {}"},
     {"Shader settings", "셰이더 설정"},
     {"The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. Kept for each shader.", "샤퍼의 자체 설정, 제작자들이 지칭한 것들: 스캔라인의 강도, 마스크, 곡선 및 그 외 설정. 각 샤퍼마다 유지됨."},
+    {"The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. Kept for each shader, the same in every game.", "샤퍼의 자체 설정, 제작자들이 지칭한 것들: 스캔라인의 강도, 마스크, 곡선 및 그 외 설정. 각 샤퍼마다 유지되며 모든 게임에 동일하게 적용됨."},
     {"{} in the shader. Its own value is {}; Default puts it back.", "{} 샐러드에서. 자체 값은 {}; 기본값으로 되돌립니다."},
     {"Sticks", "스틱"},
     {"Joystick", "조이스틱"},
@@ -1183,6 +1188,11 @@ inline constexpr Entry kKorean[] = {
     {"South Africa", "남아프리카"},
     {"Zambia", "잠비아"},
     {"Zimbabwe", "짐바브웨"},
+    // (own_pictures.h)
+    {"NO COVER: LAUNCHER, TOOLS > COVERS, OR ADD YOUR OWN PICTURE", "커버 없음: 런처의 도구 > 커버, 또는 직접 만든 그림을 넣으세요"},
+    {"SIDE ART: YOUR PICTURE MUST BE A PNG, JPG, GIF OR BMP", "사이드 아트: 그림은 PNG, JPG, GIF, BMP여야 합니다"},
+    {"SIDE ART: NAME YOUR PICTURE LEFT, RIGHT OR SPLIT", "사이드 아트: 그림 이름을 LEFT, RIGHT, SPLIT 중 하나로 하세요"},
+    {"SIDE ART: ON SHOWS LEFT AND RIGHT, SPLIT SHOWS SPLIT", "사이드 아트: ON은 LEFT와 RIGHT, SPLIT은 SPLIT을 표시합니다"},
 };
 
 } // namespace recomp::i18n

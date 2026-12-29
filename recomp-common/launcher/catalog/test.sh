@@ -14,4 +14,12 @@ for want in "unknown key 'size'" "id 'wrong'" "released '97-3'" "'developer' is 
     case "$out" in *"$want"*) ;; *) echo "catalog test: no problem said '$want'" >&2; echo "$out" >&2; exit 1 ;; esac
 done
 python3 "$here/check_manifest.py" --quiet "$here/tests/bad" 2>/dev/null && exit 1
+# (the table of who made each game, for the launcher)
+if command -v cmake > /dev/null; then
+    made=$(mktemp)
+    trap 'rm -f "$made"' EXIT
+    cmake -DFOLDER="$here/tests/good/games" -DOUT="$made" -P "$here/developers.cmake"
+    printf '%s\n' '{"shooter", "Example Soft"},' '{"shooter_b", "Example Soft||Another Maker"},' | diff - "$made"
+    cmake -DFOLDER="$here/tests/bad/games" -DOUT="$made" -P "$here/developers.cmake" 2> /dev/null && { echo "catalog test: an empty developer passed" >&2; exit 1; }
+fi
 echo "catalog test: ok"

@@ -190,6 +190,7 @@ private:
         std::string series;              // a collection's game's series (launcher::CollectionGame::series), or ""
         std::string released, added, hardware;  // (launcher::CollectionGame's: for sorting and the hardware choice)
         std::string orientation;         // (launcher::CollectionGame's: "Tate", "Yoko" or "", for the screen choice)
+        std::string developer;           // who made it, "||" between several (launcher::CollectionGame::developer), or ""
         std::string mod_of;              // the id of the game it is a mod or a version of (launcher::CollectionGame::mod_of,
                                          // version_of), or ""
         size_t base_index = std::string::npos;  // cached index of mod_of's base game (npos: not a mod)
@@ -500,6 +501,9 @@ private:
     // The player's Allow spectators and Input delay: as chosen, or the game's defaults (Online::spectators_default,
     // delay_default)
     bool spectators_on(const launcher::Online& online) const;
+    bool arcade_on(const launcher::Online& online) const; // (Arcade while waiting: Online::arcade_default until switched)
+    bool addresses_shown() const;  // (IP addresses: off until the player asks, Online::address_feature)
+    void addresses_row(float width, bool first = false);  // (their switch, in a port whose games have none)
     int delay_chosen(const launcher::Online& online) const;
     void lobby_card(size_t which, float width, bool ready);
     // The matches on this network (launcher::LanListener, no online service: cps2recomp #751), of every game, or of
@@ -717,10 +721,12 @@ private:
     std::map<std::string, long long> played_;      // (a game's id: its log's time, for Last played; 0: never played)
     double played_checked_ = 0;
     std::string library_series_;  // (a series' name, kOtherSeries, or empty: every game)
+    std::string library_developer_;  // (... and the same for who made them)
     bool library_favorites_ = false;  // (the Favorites pill: only the games starred)
     bool library_mods_ = false;   // (the Has mods pill: only the games with a mod, and their mods)
     std::map<std::string, std::string> search_choice_;  // (a game's id: its version or mod the search found by name)
     std::vector<std::string> listed_series_;  // (the series the Library has pills for, as last drawn)
+    std::vector<std::string> listed_developers_;  // (... and the developers)
     static constexpr const char* kOtherSeries = "\x01other";  // (the Other pill: the games in none of those)
     // (the Start up card's Start a game, [launcher] start_game: another game each time, of all or of the favourites)
     static constexpr const char* kRandomGame = "*random";

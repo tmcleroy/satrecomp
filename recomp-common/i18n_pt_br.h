@@ -153,8 +153,12 @@ inline constexpr Entry kPortuguese[] = {
     {"Adds \"{}\" (straight into the game) and \"{} Launcher\" to your Steam library, to play from Game Mode.", "Adiciona \"{}\" (direto no jogo) e \"{} Launcher\" à sua biblioteca Steam, para jogar pelo Game Mode."},
     {"Play from Steam", "Jogar pela Steam"},
     {"Add to Steam", "Adicionar à Steam"},
-    {" (UDP port {})", "(porta UDP {})"},
+    {" (UDP port {})", " (porta UDP {})"},
     {"Waits for the other player. The game shows a code to give them; on this network they can also join at {}.", "Espera o outro jogador. O jogo mostra um código para passar a ele; nesta rede, ele também pode entrar em {}."},
+    {"Waits for the other player. The game shows a code to give them.", "Espera o outro jogador. O jogo mostra um código para passar a ele."},
+    {"Waits for the other player, who joins by this machine's address{}. Show IP addresses, in the online settings, says it here.", "Espera o outro jogador, que entra pelo endereço desta máquina{}. Mostrar endereços IP, nos ajustes online, mostra o endereço aqui."},
+    {"Show IP addresses", "Mostrar endereços IP"},
+    {"For playing by address. Leave it off if you stream or share your screen.", "Para jogar por endereço. Deixe desligado se você transmite ou compartilha a tela."},
     {"this machine's address", "o endereço desta máquina"},
     {"Waits for the other player, who joins this machine at {}. Over the internet: this network's public address, with that port forwarded to this machine.", "Espera o outro jogador, que entra nesta máquina em {}. Pela internet: o endereço público desta rede, com essa porta redirecionada para esta máquina."},
     {"its address", "o endereço dela"},
@@ -185,7 +189,7 @@ inline constexpr Entry kPortuguese[] = {
     {"Update…", "Atualizar…"},
     {"OPEN MATCHES", "PARTIDAS ABERTAS"},
     {"JOIN WITH A CODE OR AN ADDRESS", "ENTRAR COM UM CÓDIGO OU UM ENDEREÇO"},
-    {"A code, for a match its host kept out of the lobby; or the host's address, as their game shows it while it waits, for a match on this network that isn't listed above.", "Um código, para uma partida que o anfitrião deixou fora do lobby; ou o endereço do anfitrião, como o jogo dele mostra enquanto espera, para uma partida nesta rede que não aparece acima."},
+    {"A code, for a match its host kept out of the lobby; or the host's address, as their game shows it with Show IP addresses on, for a match on this network that isn't listed above.", "Um código, para uma partida que o anfitrião deixou fora do lobby; ou o endereço do anfitrião, como o jogo dele mostra com Mostrar endereços IP ligado, para uma partida nesta rede que não aparece acima."},
     {"Have a code or an address for a match?", "Tem o código ou o endereço de uma partida?"},
     {"ON THIS NETWORK", "NESTA REDE"},
     {"Matches hosted on a computer on your network, joined straight to it: no internet needed.", "Partidas hospedadas num computador da sua rede, em que você entra direto: sem precisar de internet."},
@@ -740,6 +744,7 @@ inline constexpr Entry kPortuguese[] = {
     {"Series: {}", "Série: {}"},
     {"Shader settings", "Ajustes do shader"},
     {"The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. Kept for each shader.", "Os ajustes próprios do shader, com os nomes que seu autor deu: a intensidade das scanlines, a máscara, a curvatura e o resto. Guardados para cada shader."},
+    {"The shader's own settings, as its maker named them: how strong its scanlines are, its mask, its curve and the rest. Kept for each shader, the same in every game.", "Os ajustes próprios do shader, com os nomes que seu autor deu: a intensidade das scanlines, a máscara, a curvatura e o resto. Guardados para cada shader, iguais em todos os jogos."},
     {"{} in the shader. Its own value is {}; Default puts it back.", "{} no shader. Seu valor próprio é {}; Padrão o restaura."},
     {"Slot", "Slot"},
     {"Menu", "Menu"},
@@ -1190,6 +1195,11 @@ inline constexpr Entry kPortuguese[] = {
     {"South Africa", "África do Sul"},
     {"Zambia", "Zâmbia"},
     {"Zimbabwe", "Zimbábue"},
+    // (own_pictures.h)
+    {"NO COVER: LAUNCHER, TOOLS > COVERS, OR ADD YOUR OWN PICTURE", "SEM CAPA: LANÇADOR, FERRAMENTAS > CAPAS, OU PONHA SUA PRÓPRIA IMAGEM"},
+    {"SIDE ART: YOUR PICTURE MUST BE A PNG, JPG, GIF OR BMP", "ARTE LATERAL: SUA IMAGEM DEVE SER PNG, JPG, GIF OU BMP"},
+    {"SIDE ART: NAME YOUR PICTURE LEFT, RIGHT OR SPLIT", "ARTE LATERAL: DÊ À SUA IMAGEM O NOME LEFT, RIGHT OU SPLIT"},
+    {"SIDE ART: ON SHOWS LEFT AND RIGHT, SPLIT SHOWS SPLIT", "ARTE LATERAL: ON MOSTRA LEFT E RIGHT, SPLIT MOSTRA SPLIT"},
 };
 
 } // namespace recomp::i18n

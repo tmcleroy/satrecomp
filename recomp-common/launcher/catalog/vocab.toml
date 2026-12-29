@@ -45,6 +45,7 @@ typing = "Typing"
 capcom-cps = "Capcom CPS"
 snk-neogeo = "SNK Neo Geo"
 sega-naomi = "Sega NAOMI"
+sega-stv = "Sega ST-V"
 cave = "Cave"
 igs = "IGS"
 toaplan = "Toaplan"
@@ -52,6 +53,7 @@ psikyo = "Psikyo"
 kaneko = "Kaneko"
 seibu = "Seibu Kaihatsu"
 seta = "Seta"
+face = "Face"
 taito = "Taito"
 namco = "Namco"
 
@@ -65,6 +67,7 @@ neogeo = { label = "Neo Geo MVS", family = "snk-neogeo" }
 naomi = { label = "NAOMI", family = "sega-naomi" }
 naomi-gd = { label = "NAOMI GD-ROM", family = "sega-naomi" }
 atomiswave = { label = "Atomiswave", family = "sega-naomi" }
+stv = { label = "Sega ST-V", family = "sega-stv" }
 cv1000 = { label = "CV1000", family = "cave" }
 cave68k = { label = "Cave 68000", family = "cave" }
 pgm = { label = "IGS PGM", family = "igs" }
@@ -76,6 +79,8 @@ seibuv30 = { label = "Seibu V30", family = "seibu" }
 seibucop = { label = "Seibu COP", family = "seibu" }
 seibuspi = { label = "Seibu SPI", family = "seibu" }
 ssv = { label = "Seta SSV", family = "seta" }
+seta = { label = "Seta 68000", family = "seta" }
+linda = { label = "Face LINDA", family = "face" }
 zn1 = { label = "Sony ZN-1", family = "sony-zn" }
 zn2 = { label = "Sony ZN-2", family = "sony-zn" }
 system11 = { label = "Namco System 11", family = "namco" }

@@ -4,7 +4,7 @@
 // Switchres, the frames synced to the screen's refreshes, and a frame delay. The same in every arcade port (taken from
 // cps2recomp's: its PRs #417 and #420).
 //
-//   Make the mode at the board's rate (Windows): with the Full screen resolution at the board's or Super, full screen has
+//   Make the mode at the board's rate (Windows; Linux on X11): with the Full screen resolution at the board's or Super, full screen has
 //     Switchres (GroovyMAME's modeline generator, GPL-2.0-or-later, downloaded at build time: switchres.cmake) make that
 //     mode at exactly the board's rate within the Monitor preset's ranges, switch the desktop to it, and go full screen
 //     on that desktop; the desktop comes back at the end. On failure: the modes the system lists, as without it.
@@ -26,7 +26,7 @@
 //   is up, and Close at the end (the desktop's mode as it was). A board whose picture changes while playing (a console's
 //   video mode: its lines, or its rate with its dot clock) says so with SetBoard.
 //
-// The port compiles arcade_screen.cpp, and on Windows links Switchres: include(recomp-common/switchres.cmake) and
+// The port compiles arcade_screen.cpp, and on Windows and Linux links Switchres: include(recomp-common/switchres.cmake) and
 // recomp_switchres(<target>).
 #pragma once
 
@@ -50,7 +50,7 @@ struct MadeMode {
     double vfreq = 0, hfreq = 0; // (hertz)
     bool exact = false;          // its refresh is the one asked for (else the nearest the monitor's ranges allow)
 };
-// Whether this build has Switchres (Windows)
+// Whether this build has Switchres (Windows, Linux)
 bool SwitchresBuilt();
 // The desktop of the screen `screen` (0 the main one, then the order the system lists them) switched to a mode of
 // `width` x `height` at `rate` hertz, made by Switchres for the monitor `monitor` (one of kMonitorPresets); false and

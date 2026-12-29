@@ -4,7 +4,10 @@ schema = 1
 id = "shooter_b"
 title = "Example Shooter (Version B)"
 released = "1997"
-developer = ["Example Soft"]
+developer = [
+    "Example Soft",
+    "Another Maker",
+]
 board = "cv1000"
 genre = "shmup"
 players = { max = 2 }

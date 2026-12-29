@@ -2,7 +2,9 @@
 
 A game's catalog entry, `games/<id>/game.toml`, says what a player browsing many games wants to know and filter by:
 what it is called, when it came out, who made it, the board it ran on, its genre, how many play, how its screen stood
-and its controls. Nothing reads it yet: it is for the launcher's catalog and filters to come. A game's `game.cfg`
+and its controls. The launcher reads `developer`, for the Library's Developer filter, where the port's CMake sets
+`LAUNCHER_CATALOG` to its games' folder (`../launcher.cmake`); the rest is for the catalog and filters to come. A name is
+shown as it is written, so write a developer's the same way in every game. A game's `game.cfg`
 still says how to run it (its ROM set, its files, its board's settings).
 
 Schema 1. Words in **fixed lists** come from [`vocab.toml`](vocab.toml): a key there, never the label. Add a word there

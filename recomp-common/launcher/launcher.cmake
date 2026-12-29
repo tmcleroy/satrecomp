@@ -13,6 +13,9 @@
 #   LAUNCHER_COLLECTION   ON                        optional: a launcher for several games (launcher.h), whose
 #                                                   sources define launcher::describe_collection(); the names
 #                                                   above are then the collection's
+#   LAUNCHER_CATALOG      /path/to/games            optional, for a collection: the folder of its games' catalog entries
+#                                                   (<id>/game.toml; catalog/README.md), which the Library's Developer
+#                                                   filter is made from
 #   LAUNCHER_UPDATE_REPO  owner/name                optional: the launcher updates its own folder from this
 #   LAUNCHER_VERSION      0.5.0                     GitHub repository's releases (src/update.h); the version
 #                                                   alone (no updates: an Android app) is shown and matched online
@@ -115,7 +118,7 @@ else()
     add_executable(launcher)
 endif()
 target_sources(launcher PRIVATE
-    ${RECOMP_LAUNCHER_DIR}/src/main.cpp ${RECOMP_LAUNCHER_DIR}/src/app.cpp ${RECOMP_LAUNCHER_DIR}/src/big_picture.cpp ${RECOMP_LAUNCHER_DIR}/src/preview.cpp ${RECOMP_LAUNCHER_DIR}/src/clips.cpp ${RECOMP_LAUNCHER_DIR}/src/game_process.cpp ${RECOMP_LAUNCHER_DIR}/src/chime.cpp ${RECOMP_LAUNCHER_DIR}/src/startup.cpp
+    ${RECOMP_LAUNCHER_DIR}/src/main.cpp ${RECOMP_LAUNCHER_DIR}/src/app.cpp ${RECOMP_LAUNCHER_DIR}/src/library.cpp ${RECOMP_LAUNCHER_DIR}/src/big_picture.cpp ${RECOMP_LAUNCHER_DIR}/src/preview.cpp ${RECOMP_LAUNCHER_DIR}/src/clips.cpp ${RECOMP_LAUNCHER_DIR}/src/game_process.cpp ${RECOMP_LAUNCHER_DIR}/src/chime.cpp ${RECOMP_LAUNCHER_DIR}/src/startup.cpp
     ${RECOMP_LAUNCHER_DIR}/src/steam.cpp ${RECOMP_LAUNCHER_DIR}/src/online.cpp ${RECOMP_LAUNCHER_DIR}/src/covers.cpp ${RECOMP_LAUNCHER_DIR}/src/jpeg_to_png.cpp ${RECOMP_LAUNCHER_DIR}/src/flags.cpp ${RECOMP_LAUNCHER_DIR}/src/run_program.cpp ${RECOMP_LAUNCHER_DIR}/src/ui.cpp ${RECOMP_COMMON_SRC}/settings.cpp
     ${LAUNCHER_PORT_SOURCES} "${LAUNCHER_FONTS}")
 set_target_properties(launcher PROPERTIES OUTPUT_NAME "${LAUNCHER_GAME_EXE}-launcher")
@@ -126,6 +129,12 @@ target_compile_definitions(launcher PRIVATE
     LAUNCHER_HOME_ENV="${LAUNCHER_HOME_ENV}" LAUNCHER_DISCLAIMER="${LAUNCHER_DISCLAIMER}")
 if(LAUNCHER_COLLECTION)
     target_compile_definitions(launcher PRIVATE LAUNCHER_COLLECTION=1)
+    if(LAUNCHER_CATALOG)
+        include("${RECOMP_LAUNCHER_DIR}/catalog/developers.cmake")
+        recomp_catalog_developers("${LAUNCHER_CATALOG}" "${CMAKE_CURRENT_BINARY_DIR}/launcher_catalog/catalog_developers.inc")
+        target_include_directories(launcher PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/launcher_catalog")
+        target_compile_definitions(launcher PRIVATE LAUNCHER_CATALOG=1)
+    endif()
 endif()
 if(LAUNCHER_MENU_BUTTON)
     target_compile_definitions(launcher PRIVATE RECOMP_MENU_BUTTON_DEFAULT="${LAUNCHER_MENU_BUTTON}")

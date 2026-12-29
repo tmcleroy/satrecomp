@@ -14,6 +14,9 @@
 
 namespace layout {
 
+// (a page's cards and words are no wider than this)
+constexpr float kContentMaxWidth = 720.0f;
+
 // A rounded panel behind its contents.
 class Card {
 public:

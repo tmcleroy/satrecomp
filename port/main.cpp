@@ -1037,7 +1037,7 @@ void Port::MenuAct(Menu::Action action) {
         if (recomp::sdl::SwitchresActive()) {
             crtPictureAsked = true;
         } else {
-            menu.Note("Only with the CRT output on, in full screen on the CRT, on Windows.");
+            menu.Note("Only with the CRT output on, in full screen on the CRT, on Windows or Linux (X11).");
         }
         return;
     }

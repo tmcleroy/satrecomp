@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of recomp-common: https://github.com/tmcleroy/recomp-common
-// arcade_screen.h: Switchres's exact-rate modes (Windows), the screen's refresh clock (Windows, macOS, Linux), and the
-// frames synced to the screen with a frame delay.
+// arcade_screen.h: Switchres's exact-rate modes (Windows; Linux on X11), the screen's refresh clock (Windows, macOS,
+// Linux), and the frames synced to the screen with a frame delay.
 #include "arcade_screen.h"
 
 #include <algorithm>
@@ -28,15 +28,18 @@
 #include <string>
 #include <sys/ioctl.h>
 #include <unistd.h>
+#ifdef RECOMP_SWITCHRES_X11 // (switchres.cmake: Switchres linked in, and XRandR's headers there)
+#include "arcade_x11.h"
+#include <switchres_wrapper.h>
+#endif
 #endif
 
 namespace recomp::sdl {
 
-#ifdef _WIN32
+#if defined(_WIN32) || defined(RECOMP_SWITCHRES_X11)
 
+// What both systems have of Switchres
 namespace {
-    bool switchresUp = false;   // (sr_init done)
-    bool switchresMade = false; // (the desktop in a mode it made)
     // (the geometry the next mode has: SwitchresGeometry; and the mode made, to make again: SwitchresAdjust)
     double geometrySize = 1.0;
     int geometryAcross = 0, geometryDown = 0;
@@ -60,31 +63,58 @@ namespace {
         vfprintf(stderr, format, args);
         va_end(args);
     }
+
+    // Switchres started, with the settings every screen it adds starts from
+    void SwitchresStart(const char *monitor, bool interlaced) {
+        sr_init();
+        sr_set_log_level(2);
+        sr_set_log_callback_info(reinterpret_cast<void *>(&SwitchresSays));
+        sr_set_log_callback_error(reinterpret_cast<void *>(&SwitchresSays));
+        sr_set_log_callback_debug(reinterpret_cast<void *>(&SwitchresSays));
+        sr_set_disp(-1);
+        sr_set_monitor(monitor);
+        // (the board's picture is never doubled, nor interlaced unless it is sent so (480i, more lines than 15 kHz has
+        // room for at once): a mode of its own lines, or none)
+        sr_set_option("interlace", interlaced ? "1" : "0");
+        sr_set_option("doublescan", "0");
+        SetGeometryOptions();
+    }
+    void SetMade(const sr_mode &mode, double rate, MadeMode &made) {
+        made.width = mode.width;
+        made.height = mode.height;
+        made.vfreq = mode.vfreq;
+        made.hfreq = mode.hfreq;
+        made.exact = !mode.is_refresh_off && std::fabs(mode.vfreq - rate) < 0.01;
+    }
 } // namespace
 
 bool SwitchresBuilt() {
     return true;
 }
 
+void SwitchresGeometry(const CrtGeometry &geometry, int columns, int boardWidth) {
+    geometrySize = CrtHSize(geometry);
+    geometryAcross = CrtHShift(geometry, columns, boardWidth);
+    geometryDown = geometry.down;
+}
+
+#endif
+
+#ifdef _WIN32
+
+namespace {
+    bool switchresUp = false;   // (sr_init done)
+    bool switchresMade = false; // (the desktop in a mode it made)
+} // namespace
+
 bool SwitchresMake(int screen, const char *monitor, int width, int height, double rate, MadeMode &made, std::string &error,
                    bool interlaced) {
     SwitchresRestore();
-    sr_init();
+    SwitchresStart(monitor, interlaced);
     switchresUp = true;
-    sr_set_log_level(2);
-    sr_set_log_callback_info(reinterpret_cast<void *>(&SwitchresSays));
-    sr_set_log_callback_error(reinterpret_cast<void *>(&SwitchresSays));
-    sr_set_log_callback_debug(reinterpret_cast<void *>(&SwitchresSays));
-    sr_set_disp(-1); // (the settings every screen it adds starts from)
-    sr_set_monitor(monitor);
-    // (the board's picture is never doubled, nor interlaced unless it is sent so (480i, more lines than 15 kHz has
-    // room for at once): a mode of its own lines, or none)
-    sr_set_option("interlace", interlaced ? "1" : "0");
-    sr_set_option("doublescan", "0");
     // (the mode added to the driver's list when the game starts and taken out at the end, as GroovyMAME can: no modes
     // installed beforehand with VMMaker; CRT Emudriver, or a stock AMD driver for 31 kHz)
     sr_set_option("allow_hardware_refresh", "1");
-    SetGeometryOptions();
     // (the screen chosen, by its Windows name (\\.\DISPLAY2, say): the same screen the window goes to, as SDL has it)
     char which[CCHDEVICENAME] = "auto";
     SDL_Rect bounds{};
@@ -112,18 +142,8 @@ bool SwitchresMake(int screen, const char *monitor, int width, int height, doubl
     madeWidth = width;
     madeHeight = height;
     madeRate = rate;
-    made.width = mode.width;
-    made.height = mode.height;
-    made.vfreq = mode.vfreq;
-    made.hfreq = mode.hfreq;
-    made.exact = !mode.is_refresh_off && std::fabs(mode.vfreq - rate) < 0.01;
+    SetMade(mode, rate, made);
     return true;
-}
-
-void SwitchresGeometry(const CrtGeometry &geometry, int columns, int boardWidth) {
-    geometrySize = CrtHSize(geometry);
-    geometryAcross = CrtHShift(geometry, columns, boardWidth);
-    geometryDown = geometry.down;
 }
 
 bool SwitchresAdjust(MadeMode &made, std::string &error) {
@@ -139,11 +159,7 @@ bool SwitchresAdjust(MadeMode &made, std::string &error) {
         error = "Switchres could not make the mode again";
         return false;
     }
-    made.width = mode.width;
-    made.height = mode.height;
-    made.vfreq = mode.vfreq;
-    made.hfreq = mode.hfreq;
-    made.exact = !mode.is_refresh_off && std::fabs(mode.vfreq - madeRate) < 0.01;
+    SetMade(mode, madeRate, made);
     fprintf(stderr, "full screen: switchres made the mode again (h_size %.2f, h_shift %d, v_shift %d) in %.0f ms\n", geometrySize,
             geometryAcross, geometryDown, (SDL_GetTicksNS() - start) / 1e6);
     return true;
@@ -160,18 +176,109 @@ void SwitchresRestore() {
     switchresUp = switchresMade = false;
 }
 
+#elif defined(RECOMP_SWITCHRES_X11)
+
+// Linux: Switchres works the mode's timings out (on a screen of its own that is none, "dummy"), and arcade_x11.h puts it
+// up with XRandR. Only where SDL is on X11: a Wayland desktop lets no program make a mode
+namespace {
+    x11::ModeSwitch &Screen() {
+        static x11::ModeSwitch screen;
+        return screen;
+    }
+    std::string madeMonitor;
+    bool madeInterlaced = false;
+
+    bool Timings(int width, int height, double rate, x11::Timings &timings, MadeMode &made, std::string &error) {
+        SwitchresStart(madeMonitor.c_str(), madeInterlaced);
+        sr_mode mode{};
+        // (sr_deinit whatever comes of it; a mode of other lines than the picture's is no use, and may be none the CRT takes)
+        const bool got = sr_init_disp("dummy", nullptr) >= 0 && sr_add_mode(width, height, rate, 0, &mode) && mode.width == width &&
+                         mode.height == height && mode.pclock > 0;
+        sr_deinit();
+        if (!got) {
+            error = "Switchres has no such mode for the monitor";
+            return false;
+        }
+        SetMade(mode, rate, made);
+        timings.clock = static_cast<uint64_t>(mode.pclock);
+        timings.width = mode.width;
+        timings.hBegin = mode.hbegin;
+        timings.hEnd = mode.hend;
+        timings.hTotal = mode.htotal;
+        timings.height = mode.height;
+        timings.vBegin = mode.vbegin;
+        timings.vEnd = mode.vend;
+        timings.vTotal = mode.vtotal;
+        timings.interlaced = mode.interlace;
+        timings.doubled = mode.doublescan;
+        timings.hPositive = mode.hsync;
+        timings.vPositive = mode.vsync;
+        fprintf(stderr, "full screen: modeline %.6f %u %u %u %u %u %u %u %u%s\n", mode.pclock / 1e6, timings.width, timings.hBegin,
+                timings.hEnd, timings.hTotal, timings.height, timings.vBegin, timings.vEnd, timings.vTotal,
+                timings.interlaced ? " interlace" : "");
+        return true;
+    }
+} // namespace
+
+bool SwitchresMake(int screen, const char *monitor, int width, int height, double rate, MadeMode &made, std::string &error,
+                   bool interlaced) {
+    SwitchresRestore();
+    const char *driver = SDL_GetCurrentVideoDriver();
+    if (!driver || SDL_strcmp(driver, "x11") != 0) {
+        error = std::string("modes are made on X11 only, and this is ") + (driver ? driver : "no desktop");
+        return false;
+    }
+    madeMonitor = monitor;
+    madeInterlaced = interlaced;
+    x11::Timings timings;
+    if (!Timings(width, height, rate, timings, made, error)) {
+        return false;
+    }
+    SDL_Rect bounds{};
+    SDL_GetDisplayBounds(ChosenDisplay(screen), &bounds);
+    if (!Screen().Open(bounds.x + bounds.w / 2, bounds.y + bounds.h / 2, error)) {
+        return false;
+    }
+    fprintf(stderr, "full screen: switchres on %s\n", Screen().Name().c_str());
+    if (!Screen().Put(timings, error)) {
+        Screen().Close();
+        return false;
+    }
+    madeWidth = width;
+    madeHeight = height;
+    madeRate = rate;
+    return true;
+}
+
+bool SwitchresAdjust(MadeMode &made, std::string &error) {
+    if (!SwitchresActive()) {
+        error = "no mode made";
+        return false;
+    }
+    x11::Timings timings;
+    return Timings(madeWidth, madeHeight, madeRate, timings, made, error) && Screen().Put(timings, error);
+}
+
+bool SwitchresActive() {
+    return Screen().Made();
+}
+
+void SwitchresRestore() {
+    Screen().Close();
+}
+
 #else
 
 bool SwitchresBuilt() {
     return false;
 }
 bool SwitchresMake(int, const char *, int, int, double, MadeMode &, std::string &error, bool) {
-    error = "this build has no Switchres (Windows only)";
+    error = "this build has no Switchres";
     return false;
 }
 void SwitchresGeometry(const CrtGeometry &, int, int) {}
 bool SwitchresAdjust(MadeMode &, std::string &error) {
-    error = "this build has no Switchres (Windows only)";
+    error = "this build has no Switchres";
     return false;
 }
 bool SwitchresActive() {
@@ -530,6 +637,11 @@ namespace {
     }
     // (the window's screen's refresh rate, to tell its CRTC from another screen's)
     double WindowRate(SDL_Window *window) {
+#ifdef RECOMP_SWITCHRES_X11
+        if (SwitchresActive()) {
+            return madeRate; // (SDL still has the desktop's mode from before)
+        }
+#endif
 #ifdef SDL_DisplayMode // (SDL 2 under src/sdl2's SDL 3 calls: the desktop's mode only)
         const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(window));
 #else

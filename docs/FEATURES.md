@@ -449,7 +449,7 @@ A CRT of 15 kHz, as cps2recomp has it (recomp-common's `arcade_screen.h`, `arcad
 menu leaves their category out), so a mode the monitor can't take is never chosen while playing. Not on Android.
 
 - **CRT output** (`crt_output`): Off, TV or Arcade monitor (Switchres's `generic_15` or `arcade_15` ranges). On: the
-  window opens on the CRT and goes full screen there, even with full screen off. On Windows Switchres makes a super
+  window opens on the CRT and goes full screen there, even with full screen off. On Windows, and on Linux where the desktop is X11, Switchres makes a super
   resolution, 2560 x 240, at the Saturn's own rate as the game starts and switches the CRT to it (the desktop's mode
   comes back at the end); elsewhere, or where it can't, a mode the system lists (2560 or more x 240, else 320 x 240,
   within 5 Hz), else the desktop as it is, the picture fitted as the Display page says.
