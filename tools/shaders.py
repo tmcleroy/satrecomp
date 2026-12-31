@@ -5,8 +5,9 @@
 with every file each one uses (its passes, what they #include, its textures, the presets it #references), into a
 folder at the same places: the game's shaders/ (port/shading.h). The presets are kShaderPresets in port/main.cpp.
 
-A preset of retro-crisis/ is this repository's own copy (shaders/retro-crisis/, from Retro Crisis' pack), put beside
-slang-shaders' folders, whose passes it names.
+A preset of retro-crisis/ or cathode/ is this repository's own copy (shaders/retro-crisis/, from Retro Crisis' pack, whose
+passes are slang-shaders'; shaders/cathode/, nativeshvc's Cathode), put beside slang-shaders' folders. A LICENSE and a
+NOTICE beside such a preset go with it.
 
   shaders.py SLANG_SHADERS OUT
 """
@@ -16,6 +17,7 @@ import re
 import shutil
 import sys
 
+OWN = ("retro-crisis", "cathode")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -69,8 +71,11 @@ def main():
         if path in copied:
             continue
         file = path
-        if os.path.relpath(path, source).split(os.sep)[0] == "retro-crisis":
+        if os.path.relpath(path, source).split(os.sep)[0] in OWN:
             file = os.path.join(ROOT, "shaders", os.path.relpath(path, source))
+            for name in ("LICENSE", "NOTICE"):
+                if os.path.isfile(os.path.join(os.path.dirname(file), name)):
+                    waiting.append(os.path.join(os.path.dirname(path), name))
         if not os.path.isfile(file):
             sys.exit(f"shaders.py: {os.path.relpath(path, source)} is not in {source}")
         if os.path.commonpath([path, source]) != source:

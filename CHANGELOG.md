@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Cathode shader** (Shader): Jeffrey Wilbur's slot-mask TV from [nativeshvc](https://github.com/jeff-strutb/nativeshvc). Scanlines
+  widen as they brighten, colors keep their brightness, and dithered shadows turn see-through.
 - **CRT output on Linux** (X11: a CRT on Batocera, say): the game makes its own mode at the Saturn's exact rate as it starts, as on
   Windows, and puts the desktop back at the end. CRT picture works there too. Before, it only took a mode the system listed.
 - **Launcher: IP addresses are hidden** on the Online page until you turn on **Show IP addresses**.
