@@ -144,17 +144,18 @@ static void RegisterPortFeatures() {
                              "curved television. CRT Lottes and CRT Guest: flat screens, sharp and bright. CRT Royale: the "
                              "closest to a real screen's glass and the slowest. CRT Light: lines and a faint mask, for a slow "
                              "computer. "
+                             "Cathode (by Jeffrey Wilbur): a good slot-mask TV, which blends dithered shadows as one did. "
                              "CRT DOS (by Retro Crisis, for a 4K screen): a sharp computer monitor, "
                              "clean, dirty (softer, the colours bleeding) or with scanlines. "
                              "Scanlines: the lines alone, light, strong, as an OSSC draws them, or dark. xBRZ and "
                              "ScaleFX: the pixels' edges made smooth lines and curves. Your own: the first .slangp preset in "
                              "the shaders folder beside the game's settings. The picture's shape stays as set.",
                              0, {"Off", "CRT Geom", "CRT Lottes", "CRT Royale", "CRT Guest", "CRT Light",
-                                 "CRT DOS: clean", "CRT DOS: dirty", "CRT DOS: scanlines", "Scanlines: light",
+                                 "Cathode", "CRT DOS: clean", "CRT DOS: dirty", "CRT DOS: scanlines", "Scanlines: light",
                                  "Scanlines: strong", "Scanlines: OSSC", "Scanlines: dark", "xBRZ", "ScaleFX", "Your own"},
                              // (kept by name since the CRT DOS presets came in among them: a saved number means what it did)
                              {"off", "crt", "crt-lottes", "crt-royale", "crt-guest", "crt-light",
-                              "crt-dos-clean", "crt-dos-dirty", "crt-dos-scanlines",
+                              "cathode", "crt-dos-clean", "crt-dos-dirty", "crt-dos-scanlines",
                               "scanlines-light", "scanlines-strong", "scanlines-ossc", "scanlines-dark", "xbrz", "scalefx", "your-own"},
                              {"off", "crt", "crt-lottes", "crt-royale", "crt-guest", "crt-light",
                               "scanlines-light", "scanlines-strong", "scanlines-ossc", "scanlines-dark", "xbrz", "scalefx", "your-own"}});
@@ -244,7 +245,7 @@ void FollowSoundtrack(Soundtrack &soundtrack) {
     const char *const kShaderPresets[] = {
         "crt/crt-geom-mini.slangp", "crt/crt-lottes.slangp", "crt/crt-royale.slangp", "crt/crt-guest-advanced-fast.slangp",
         "crt/zfast-crt.slangp",
-        "retro-crisis/crt-dos-clean.slangp", "retro-crisis/crt-dos-dirty.slangp",
+        "cathode/cathode.slangp", "retro-crisis/crt-dos-clean.slangp", "retro-crisis/crt-dos-dirty.slangp",
         "retro-crisis/crt-dos-scanlines.slangp",
         "scanlines/scanline-fract.slangp", "pixel-art-scaling/sharp-bilinear-scanlines.slangp",
         "scanlines/ossc.slangp", "scanlines/integer-scaling-scanlines.slangp",
