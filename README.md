@@ -134,6 +134,7 @@ it is needed to build, check or play a game.
 
 | Project | What |
 | --- | --- |
+| [MARE](https://github.com/tmcleroy/mare) | Native ports of Sega NAOMI, Atomiswave, ST-V and Model 2, Sony ZN, Taito G-Net and Namco System 11 and 12 arcade games, in one launcher |
 | [cps2recomp](https://github.com/tmcleroy/cps2recomp) | The same kind of toolkit for Capcom CPS-2 arcade games |
 | [recomp-common](https://github.com/tmcleroy/recomp-common) | The in-game menu, settings rules and launcher this toolkit and cps2recomp share |
 | [Vampire Savior Recomp](https://github.com/tmcleroy/vampire-savior-recomp) | A native port of *Vampire Savior* (CPS-2), made with cps2recomp |
