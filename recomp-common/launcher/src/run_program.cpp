@@ -54,8 +54,14 @@ std::wstring quoted(const std::wstring& arg) {
 
 std::wstring command_line(const fs::path& program, const std::vector<std::string>& args) {
     std::wstring line = quoted(program.wstring());
+    // (Explorer reads its own: with the quotes before /select, and not at the path, a path with a space opens Documents)
+    const std::string select = "/select,";
     for (const std::string& arg : args) {
-        line += L" " + quoted(wide(arg));
+        if (arg.rfind(select, 0) == 0) {
+            line += L" /select," + quoted(wide(arg.substr(select.size())));
+        } else {
+            line += L" " + quoted(wide(arg));
+        }
     }
     return line;
 }
